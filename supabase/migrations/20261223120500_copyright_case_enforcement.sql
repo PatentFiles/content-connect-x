@@ -184,4 +184,36 @@ create or replace function public.ccx_copyright_case_action(
 $$;
 revoke all on function public.ccx_copyright_case_action(uuid,text,uuid,text) from public,anon;
 grant execute on function public.ccx_copyright_case_action(uuid,text,uuid,text) to authenticated;
+-- Safe staff-only summary; never expose complainant identifiers or evidence to public.
+create or replace function ccx_workspace_private.ccx_copyright_case_status(p_case uuid)
+returns jsonb language plpgsql security definer set search_path='' as $
+declare u uuid:=auth.uid();item public.ccx_trust_requests;h public.ccx_copyright_media_holds;strikes integer:=0;
+begin
+ if u is null or coalesce(auth.jwt()->>'aal','')<>'aal2'
+ or not exists(select 1 from public.account_security where user_id=u and admin and not banned and not suspended)
+ then raise exception 'Administrator MFA required' using errcode='42501';end if;
+ select * into item from public.ccx_trust_requests where id=p_case;
+ if not found or item.kind<>'copyright' then raise exception 'Case unavailable';end if;
+ select * into h from public.ccx_copyright_media_holds where case_id=p_case limit 1;
+ if h.media_id is not null then
+ select count(*) into strikes from public.ccx_copyright_strikes
+ where owner_id=h.owner_id and revoked_at is null;
+ end if;
+ insert into public.ccx_trust_request_events(request_id,actor_id,action)
+ values(p_case,u,'copyright_status_viewed');
+ return jsonb_build_object('hold',case when h.media_id is null then null else jsonb_build_object(
+ 'media_id',h.media_id,'state',h.state,'removed_at',h.removed_at,'counter_received_at',h.counter_received_at,
+ 'claimant_notified_at',h.claimant_notified_at,'eligible_restore_at',h.eligible_restore_at,
+ 'court_action_at',h.court_action_at,'restored_at',h.restored_at)end,
+ 'strikes',strikes,'assigned_to_me',item.assigned_reviewer_id=u);
+end $;
+revoke all on function ccx_workspace_private.ccx_copyright_case_status(uuid) from public,anon;
+grant execute on function ccx_workspace_private.ccx_copyright_case_status(uuid) to authenticated;
+create or replace function public.ccx_copyright_case_status(p_case uuid)
+returns jsonb language sql security invoker set search_path='' as $
+ select ccx_workspace_private.ccx_copyright_case_status(p_case);
+$;
+revoke all on function public.ccx_copyright_case_status(uuid) from public,anon;
+grant execute on function public.ccx_copyright_case_status(uuid) to authenticated;
+
 notify pgrst,'reload schema';
