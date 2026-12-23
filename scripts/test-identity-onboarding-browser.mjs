@@ -188,7 +188,7 @@ Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUser
  await record('autoplay rejection offers a working tap-to-start preview');
  await mount(state({session:session()}));await evaluate('window.__cameraPolicy=false');await click('Open face scanner');
  await wait(textIncludes('embedded preview'),'camera-policy guidance');assert.equal(await evaluate('window.__cameraCalls'),0);await record('embedding policy failure is visible, not a dead button');
- await mount(state({session:session()}));await evaluate("window.__cameraMode='stream'");await click('Open selfie camera');
+ await mount(state({session:session()}));await evaluate("window.__cameraMode='stream'");await click('Open face scanner');
  await wait("Boolean(document.querySelector('[data-face-scan-line]'))",'camera before unmount');await evaluate('window.__unmountIdentity()');
  await wait("window.__tracks.every(t=>t.readyState==='ended')",'unmount releases camera');await record('leaving the verification screen releases the camera');
 
