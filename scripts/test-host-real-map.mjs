@@ -61,5 +61,11 @@ try{
  };
  await Promise.all([stop(browser),stop(server)]);
  fs.rmSync(html,{force:true});fs.rmSync(jsx,{force:true});
- fs.rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:200});
+ // Chromium helper processes occasionally keep writing their ephemeral profile
+ // after the parent exits. Do not mark a passed map test failed for that race.
+ try{fs.rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:200});}
+ catch(error){
+  if(error?.code!=='ENOTEMPTY'&&error?.code!=='EBUSY')throw error;
+  console.warn('Temporary Chromium profile cleanup deferred to CI runner teardown');
+ }
 }
