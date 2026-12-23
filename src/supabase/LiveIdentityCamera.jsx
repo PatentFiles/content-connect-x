@@ -118,6 +118,6 @@ export default function LiveIdentityCamera({session,disabled=false,onCapture,onB
   {error&&<div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}{embedded&&<a href={window.location.href} target="_blank" rel="noopener noreferrer" className="mt-2 block underline">Open in a new tab</a>}</div>}
   {['idle','error'].includes(phase)&&<button type="button" disabled={disabled} onClick={open} className="ccx-secondary mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3"><Camera size={18} aria-hidden="true"/> Open face scanner</button>}
   {phase==='playback_required'&&<button type="button" disabled={disabled} onClick={resume} className="ccx-primary mt-3 min-h-11 w-full rounded-xl px-4 py-3">Start camera preview</button>}
-  {visible&&!scanningView&&<button type="button" onClick={close} className="mt-3 min-h-11 w-full text-sm">Stop camera</button>}
+  {visible&&!scanningView&&<button type="button" onClick={close} className="mt-3 min-h-11 w-full text-sm">{phase==='requesting'?'Cancel camera request':'Stop camera'}</button>}
  </section>;
 }
