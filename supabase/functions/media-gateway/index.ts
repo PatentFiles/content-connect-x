@@ -427,7 +427,12 @@ Deno.serve(async req=>{
       const {data:asset,error}=await db.from('member_media_assets')
         .select('id,owner_id,storage_path,status,visibility,album_id,mime_type').eq('id',body.id).maybeSingle();
       if(error||!asset)return reply({error:'Media not found'},404);
-      if(asset.owner_id!==uid&&asset.status!=='approved')return reply({error:'Media not available'},403);
+      // Copyright holds override ALL signed URL issuance, even to the uploader.
+       const {data:copyrightHold,error:copyrightError}=await db.from('ccx_copyright_media_holds')
+         .select('state').eq('media_id',asset.id).in('state',['active','court_action']).maybeSingle();
+       if(copyrightError)return reply({error:'Media rights status unavailable'},503);
+       if(copyrightHold)return reply({error:'Media access is restricted pending copyright review'},403);
+       if(asset.owner_id!==uid&&asset.status!=='approved')return reply({error:'Media not available'},403);
       if(asset.owner_id!==uid){
         const [ownerAge,ownerSecurity]=await Promise.all([
           db.from('member_admissions').select('id,user_id,admitted_at,source,created_at')
