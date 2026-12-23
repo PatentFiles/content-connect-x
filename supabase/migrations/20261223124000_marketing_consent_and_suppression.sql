@@ -36,7 +36,7 @@ create table if not exists public.platform_marketing_deliveries(
  id uuid primary key default gen_random_uuid(),
  campaign_id uuid not null references public.platform_marketing_campaigns(id),
  contact_id uuid not null references public.platform_marketing_contacts(id),
- status text not null default 'queued' check(status in('queued','retry','sent','skipped','failed')),
+ status text not null default 'queued' check(status in('queued','retry','sending','sent','skipped','failed')),
  attempts integer not null default 0 check(attempts between 0 and 10),
  remote_id text,
  last_attempt_at timestamptz,
@@ -61,15 +61,15 @@ end $m$;
 
 create or replace function public.platform_marketing_unsubscribe(p_token uuid)
 returns jsonb language plpgsql security definer set search_path='' as $fn$
-declare contact_id uuid;
+declare target_contact uuid;
 begin
  if p_token is null then raise exception 'Token required' using errcode='22023';end if;
  update public.platform_marketing_contacts set suppressed_at=coalesce(suppressed_at,now())
-  where unsubscribe_token=p_token returning id into contact_id;
- if contact_id is null then return jsonb_build_object('received',true);end if;
+  where unsubscribe_token=p_token returning id into target_contact;
+ if target_contact is null then return jsonb_build_object('received',true);end if;
  update public.platform_marketing_deliveries set status='skipped'
- where contact_id=platform_marketing_unsubscribe.contact_id and status in('queued','retry');
- insert into public.platform_marketing_events(action,target_id)values('unsubscribed',contact_id);
+ where contact_id=target_contact and status in('queued','retry','sending');
+ insert into public.platform_marketing_events(action,target_id)values('unsubscribed',target_contact);
  return jsonb_build_object('received',true);
 end $fn$;
 revoke all on function public.platform_marketing_unsubscribe(uuid) from public,anon,authenticated;
@@ -84,19 +84,34 @@ begin
  if not exists(select 1 from public.platform_marketing_settings
   where singleton and enabled and length(trim(postal_address))>=8)
  then return '[]'::jsonb;end if;
- select coalesce(jsonb_agg(to_jsonb(rows)),'[]'::jsonb) into batch from(
-  select d.id, d.campaign_id,d.contact_id,d.attempts,c.subject,c.body_text,
-    k.email,k.unsubscribe_token,s.legal_entity,s.postal_address,s.sender_email
+ -- The claim and lease happen in the same database transaction. Concurrent
+ -- workers cannot send the same delivery. Expired leases can be reclaimed,
+ -- using the provider's per-delivery idempotency key.
+ with eligible as (
+  select d.id
   from public.platform_marketing_deliveries d
   join public.platform_marketing_campaigns c on c.id=d.campaign_id and c.status='approved'
   join public.platform_marketing_contacts k on k.id=d.contact_id and k.suppressed_at is null
-    and k.adult_eligibility_confirmed
-  cross join public.platform_marketing_settings s
-  where d.status in ('queued','retry') and
-   (d.last_attempt_at is null or d.last_attempt_at<now()-interval '10 minutes')
+   and k.adult_eligibility_confirmed
+  where ((d.status in('queued','retry')
+    and (d.last_attempt_at is null or d.last_attempt_at<now()-interval '10 minutes'))
+    or (d.status='sending' and d.last_attempt_at<now()-interval '20 minutes'))
   order by d.last_attempt_at nulls first,d.id
   limit least(greatest(coalesce(p_limit,8),1),8)
   for update of d skip locked
+ ), claimed as (
+  update public.platform_marketing_deliveries d
+  set status='sending',attempts=d.attempts+1,last_attempt_at=now()
+  from eligible e where d.id=e.id returning d.id,d.campaign_id,d.contact_id,d.attempts
+ )
+ select coalesce(jsonb_agg(to_jsonb(rows)),'[]'::jsonb) into batch from(
+  select d.id,d.campaign_id,d.contact_id,d.attempts,c.subject,c.body_text,
+   k.email,k.unsubscribe_token,s.legal_entity,s.postal_address,s.sender_email
+  from claimed d
+  join public.platform_marketing_campaigns c on c.id=d.campaign_id
+  join public.platform_marketing_contacts k on k.id=d.contact_id
+  cross join public.platform_marketing_settings s
+  where k.suppressed_at is null and c.status='approved' and s.enabled
  )rows;
  return batch;
 end $fn$;
@@ -117,7 +132,7 @@ begin
  then p_outcome:='skipped';end if;
  update public.platform_marketing_deliveries
  set status=case when p_outcome='retry' and attempts>=4 then 'failed' else p_outcome end,
- attempts=attempts+1,last_attempt_at=now(),
+ last_attempt_at=now(),
  remote_id=case when p_outcome='sent' then left(coalesce(p_remote,''),120) else remote_id end,
  sent_at=case when p_outcome='sent' then now() else sent_at end
  where id=p_delivery;
