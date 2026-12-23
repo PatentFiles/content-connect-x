@@ -111,7 +111,7 @@ export default function IdentityVerification({onApproval=()=>{},onboarding=false
      <ol className="mt-3 list-decimal space-y-2 pl-5 leading-6">{recovery.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
      <p className="mt-3 border-t border-amber-200 pt-3 text-xs leading-5 text-slate-700">{recovery.note}</p>
      {!testing&&status==='review_required'&&!session.review_requested&&state?.enabled&&<div className="mt-3 grid gap-2 sm:grid-cols-2" aria-label="Retake only the unclear evidence">
-       {['front',...(session.document_type==='passport'?[]:['back']),'capture'].map(kind=><button key={kind} type="button" disabled={locked} onClick={()=>retake(kind)} className="ccx-secondary min-h-11 rounded-xl px-3 py-2 text-sm">{kind==='front'?'Retake front of ID':kind==='back'?'Retake back of ID':'Retry camera challenge'}</button>)}
+       {['front',...(session.document_type==='passport'?[]:['back']),'capture'].map(kind=><button key={kind} type="button" disabled={locked} onClick={()=>retake(kind)} className="ccx-secondary min-h-11 rounded-xl px-3 py-2 text-sm">{kind==='front'?'Retake front of ID':kind==='back'?'Retake back of ID':'Retry face scan'}</button>)}
       </div>}
    </section>}
   {canStart&&state?.enabled&&<div className="mt-5 space-y-4">

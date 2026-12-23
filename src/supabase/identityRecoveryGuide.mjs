@@ -2,7 +2,7 @@
  * biometric or admission decision. Backend status remains authoritative.
  */
 const documentReasons=new Set(['document_checks_incomplete','document_mismatch','document_number_uncertain','id_expired_or_unclear','legal_name_uncertain','birth_date_uncertain']);
-const captureReasons=new Set(['face_or_liveness_not_verified']);
+const captureReasons=new Set(['face_or_liveness_not_verified','passive_liveness_unverified']);
 const securityReasons=new Set(['engine_contract_mismatch','evidence_mismatch']);
 export function identityRecoveryGuide(status,reason,{testing=false,eligibleOn=null}={}){
  if(status==='review_required'){
@@ -12,8 +12,8 @@ export function identityRecoveryGuide(status,reason,{testing=false,eligibleOn=nu
    note:testing?'Private testing cannot approve an account.':'Your access remains restricted until a trusted check succeeds or an authorized review resolves the issue.'};
   if(captureReasons.has(reason))return {
    title:'Your live camera check needs another attempt',kind:'camera',
-   steps:['Use a well-lit room with your face unobstructed.','Follow the left/right head-turn instructions and look back toward the camera after each hold.','Use Retry camera challenge to capture a fresh live sequence where available, while retaining your saved ID images. Otherwise start a new attempt.'],
-   note:'A face mismatch or liveness failure is not automatically an accusation of fraud.'};
+   steps:['Use a well-lit room with your face unobstructed.','Look directly at the camera during the top-to-bottom scan. You do not need to turn your head.','Use Retry face scan to capture a new sequence while retaining your saved ID images. A validated liveness check is still needed for approval.'],
+   note:'An inconclusive face scan is not an accusation of fraud. A scan animation alone cannot verify live presence.'};
   if(securityReasons.has(reason))return {
    title:'We could not safely link this attempt',kind:'technical',
    steps:['Your account has not been approved by this attempt.','Start a fresh verification session rather than trying to reuse saved images.','If the issue repeats, request qualified support or review.'],

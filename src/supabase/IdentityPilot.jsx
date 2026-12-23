@@ -5,7 +5,7 @@ import {supabase} from '@/api/supabaseClient';
 import IdentityVerification from './IdentityVerification';
 import {identityUploadTo} from './identityApi';
 import {mergeIdentitySnapshot,identityDiagnosticHelp} from './identityResultState.mjs';
-const checks=[['document_fields_confident','ID fields read confidently'],['document_cross_checked','ID front/back or passport machine-readable data agree'],['document_authenticity_check','Document authenticity heuristic'],['document_current','ID expiry read as current'],['name_matches','Entered legal name matches'],['age_eligible','Eligible under the 18th-birthday-plus-one-day rule'],['face_matched','ID face matches camera face'],['frame_identity_passed','Same face throughout the capture'],['liveness_passed','Both head-turn challenges passed']];
+const checks=[['document_fields_confident','ID fields read confidently'],['document_cross_checked','ID front/back or passport machine-readable data agree'],['document_authenticity_check','Document authenticity heuristic'],['document_current','ID expiry read as current'],['name_matches','Entered legal name matches'],['age_eligible','Eligible under the 18th-birthday-plus-one-day rule'],['face_matched','ID face matches camera face'],['frame_identity_passed','Same face throughout the capture'],['liveness_passed','Independently validated passive liveness']];
 export default function IdentityPilot(){
  const [snapshot,setSnapshot]=useState(null),[error,setError]=useState(''),[deleting,setDeleting]=useState(false),[generation,setGeneration]=useState(0);
  const [failureDialog,setFailureDialog]=useState(false),[seenResult,setSeenResult]=useState('');
@@ -32,7 +32,7 @@ export default function IdentityPilot(){
  const failures=checks.filter(([key])=>diagnostics[key]===false);
  if(diagnostics.engine_revision&&diagnostics.document_current===undefined)diagnostics.document_current=diagnostics.extracted_expiry?diagnostics.extracted_expiry>=new Date().toISOString().slice(0,10):null;
  return <div className="mx-auto max-w-3xl space-y-5">
-  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><strong>Private test only.</strong> This runs the real ID-reading, face-matching and head-turn checks. It does not approve a new member, change your existing access, or certify the engine. Use only your own ID. Test documents are scheduled for deletion after 24 hours.</div>
+  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><strong>Private test only.</strong> This runs the real ID-reading, face-matching and hands-free face-scan checks (with independent liveness still required). It does not approve a new member, change your existing access, or certify the engine. Use only your own ID. Test documents are scheduled for deletion after 24 hours.</div>
   <IdentityVerification key={generation} testing action={action} uploadAction={upload}/>
   {diagnostics.engine_revision&&session?.status!=='processing'&&<section className="ccx-surface rounded-2xl p-5" aria-labelledby="pilot-results">
    <h2 id="pilot-results" className="text-xl font-semibold">Your test results</h2>

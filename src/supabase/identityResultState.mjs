@@ -38,8 +38,8 @@ export function identityDiagnosticHelp(key,diagnostics={},today=new Date().toISO
   case 'document_authenticity_check':return 'The automated document checks were inconclusive or flagged the image. This does not by itself prove the ID is fake. Do not crop, edit, or obscure the card.';
   case 'name_matches':return 'Enter your complete legal name exactly as printed, including middle names or initials. Your public display name is separate.';
   case 'document_current':return details.visual_expiry_conflict?'The front-side expiry reading conflicts with the barcode. This may be an OCR error; retake both sides.':diagnostics.extracted_expiry&&diagnostics.extracted_expiry<today?'The expiry date read is in the past. Compare the displayed date with your ID; use a current ID or retake it if the date was misread.':'The expiry date was not read reliably.';
-  case 'frame_identity_passed':return 'One or more movement frames did not provide a confident match to the initial live selfie. Keep your face visible, turn gently, and hold the phone still.';
-  case 'liveness_passed':return 'The required turn, direction, return-to-center, or steady-face checks were not confirmed. Follow the countdown and hold each position until prompted to look back.';
+  case 'frame_identity_passed':return 'One or more scan frames did not match the initial selfie confidently. Keep one unobstructed face in the oval with steady lighting.';
+  case 'liveness_passed':return 'A moving scan line and repeated face images cannot establish live presence. A validated presentation-attack check is required before automatic approval.';
   case 'face_matched':return 'The live selfie could not be confidently matched to the ID photo. Use even lighting with your face unobstructed.';
   case 'age_eligible':return 'Eligibility uses the birth date read from the ID and the next-day-after-eighteenth-birthday rule.';
   default:return 'This check could not be confirmed.';

@@ -7,7 +7,7 @@ const userId='11111111-1111-4111-8111-111111111111',sessionId='22222222-2222-422
 const hash='a'.repeat(64);
 const fixture=()=>{
  const session={id:sessionId,user_id:userId,legal_name:'Jane Anne Doe',document_type:'drivers_license',issuing_country:'US',status:'collecting',reason:'collecting',expires_at:'2026-11-18T23:59:59Z',evidence:Object.fromEntries(['front','back','selfie','capture'].map(k=>[k,{sha256:hash,path:`${userId}/${sessionId}/${k}.jpg`}]))};
- const report={schema:SCHEMA,engine_revision:ENGINE_REVISION,session_id:sessionId,evidence_hashes:Object.fromEntries(Object.keys(session.evidence).map(k=>[k,hash])),document:{type:'drivers_license',country:'US',name:'Jane Anne Doe',dob:'1990-05-20',expiry:'2030-05-20',number:'SYNTHETIC-ONLY',fields_confident:true,cross_checked:true,authenticity_passed:true},face:{matched:true,distance:0.31,liveness_passed:true,frame_identity_passed:true}};
+ const report={schema:SCHEMA,engine_revision:ENGINE_REVISION,capture_mode:'face_scan',session_id:sessionId,evidence_hashes:Object.fromEntries(Object.keys(session.evidence).map(k=>[k,hash])),document:{type:'drivers_license',country:'US',name:'Jane Anne Doe',dob:'1990-05-20',expiry:'2030-05-20',number:'SYNTHETIC-ONLY',fields_confident:true,cross_checked:true,authenticity_passed:true},face:{matched:true,distance:0.31,liveness_passed:true,pad_verified:true,frame_identity_passed:true}};
  return {session,report};
 };
 for(const [dob,want] of [['2008-11-18','2026-11-19'],['2008-12-31','2027-01-01'],['2008-02-29','2026-03-02'],['2006-02-28','2024-02-29'],['2000-01-01','2018-01-02']])test(`calendar eligibility ${dob}`,()=>assert.equal(eligibilityDate(dob),want));
@@ -23,11 +23,11 @@ for(const [label,mutate] of [
  ['missing document check',r=>delete r.document.cross_checked],['string true is not boolean',r=>r.document.authenticity_passed='true'],
  ['low OCR confidence flag',r=>r.document.fields_confident=false],['future DOB',r=>r.document.dob='2030-01-01'],['unreadable DOB',r=>r.document.dob='01/01/90'],
  ['expired ID',r=>r.document.expiry='2020-01-01'],['face mismatch',r=>r.face.matched=false],['no liveness',r=>r.face.liveness_passed=false],
- ['different person in motion frames',r=>r.face.frame_identity_passed=false],['unbounded match score',r=>r.face.distance=Infinity],['negative match score',r=>r.face.distance=-1]
+ ['different person in motion frames',r=>r.face.frame_identity_passed=false],['missing independent PAD',r=>r.face.pad_verified=false],['wrong capture mode',r=>r.capture_mode='head_turn'],['unbounded match score',r=>r.face.distance=Infinity],['negative match score',r=>r.face.distance=-1]
 ])test(`fails closed: ${label}`,()=>{const {session,report}=fixture();mutate(report);assert.equal(decide(report,session,'2026-11-18').status,'review_required');});
 test('age restriction takes precedence over name correction',()=>{const {session,report}=fixture();session.legal_name='Changed Name';report.document.dob='2010-01-01';assert.equal(decide(report,session,'2026-11-18').status,'age_restricted');});
-const captureFixture=()=>({challenge_id:sessionId,challenge_type:'head_turn',directions:['left','right'],start_timestamp:0,end_timestamp:18000,frames:PHASES.map((phase,i)=>({phase,timestamp:[0,4000,8000,10000,14000,18000][i],frame_base64:'QUFBQUFBQUFBQUFB'}))});
-test('two complete server-bound head turns accepted structurally',()=>assert.equal(validateCapture(captureFixture(),{challenge_id:sessionId,directions:['left','right']}).frames.length,6));
+const captureFixture=()=>({challenge_id:sessionId,challenge_type:'face_scan',directions:['left','right'],start_timestamp:0,end_timestamp:4200,frames:PHASES.map((phase,i)=>({phase,timestamp:[0,700,1400,2100,2800,3500][i],frame_base64:'QUFBQUFBQUFBQUFB'}))});
+test('six server-bound no-turn scan frames accepted structurally',()=>assert.equal(validateCapture(captureFixture(),{challenge_id:sessionId,directions:['left','right']}).frames.length,6));
 test('challenge replay to another session rejected',()=>assert.throws(()=>validateCapture(captureFixture(),{challenge_id:userId,directions:['left','right']})));
 test('changing the assigned directions rejected',()=>assert.throws(()=>validateCapture(captureFixture(),{challenge_id:sessionId,directions:['right','left']})));
 test('instant fabricated timing rejected',()=>{const c=captureFixture();c.frames[2].timestamp=4500;assert.throws(()=>validateCapture(c,{challenge_id:sessionId,directions:c.directions}));});
