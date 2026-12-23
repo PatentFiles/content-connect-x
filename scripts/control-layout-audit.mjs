@@ -102,13 +102,14 @@ export async function createInteractiveShellFixture(template){
  // Match the real module's named exports without authorizing uploads or using
  // a production key. These layout fixtures never call an identity endpoint.
  export const supabaseConfiguration={ready:true,url:'https://aaaaaaaaaaaaaaaaaaaa.supabase.co',key:'fixture-only-no-network'};
+ export const liveSupabase=supabase;
  export const requireSupabase=()=>supabase;`;
  const code=`import React from 'react';import{createRoot}from'react-dom/client';import Shell from './src/supabase/OriginalShell.jsx';import Workspace from './src/supabase/MemberWorkspace.jsx';import {MODULE_FEATURES} from './src/supabase/featureModules.mjs';
  const flags=Object.fromEntries(Object.values(MODULE_FEATURES).map(key=>[key,true]));flags.__ccxLoaded=true;flags.__ccxAccess={collaborations:{eligible:true,reason:'ready'}};
  const user={id:'00000000-0000-4000-8000-000000000001'},profile={role_type:'creator',display_name:'Control layout preview'};
  window.__uiErrors=[];window.addEventListener('error',e=>window.__uiErrors.push(e.message));
  createRoot(document.getElementById('fixture-root')).render(React.createElement(Shell,{user,profile,isAdmin:true,approved:true,tab:'collaborations',featureFlags:flags,onNavigate:()=>{},onSignOut:()=>{}},React.createElement(Workspace,{user,flags,paid:true,initialSection:'collaborations'})));`;
- const bundle=await build({stdin:{contents:code,resolveDir:process.cwd(),sourcefile:'control-shell-fixture.jsx',loader:'jsx'},bundle:true,write:false,platform:'browser',format:'iife',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'isolated-control-fixture',setup(plugin){plugin.onResolve({filter:/api\/supabaseClient/},()=>({path:'supabase-fixture',namespace:'fixture'}));plugin.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:mock,loader:'js'}));}}]});
+ const bundle=await build({loader:{'.css':'empty'},stdin:{contents:code,resolveDir:process.cwd(),sourcefile:'control-shell-fixture.jsx',loader:'jsx'},bundle:true,write:false,platform:'browser',format:'iife',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'isolated-control-fixture',setup(plugin){plugin.onResolve({filter:/api\/supabaseClient/},()=>({path:'supabase-fixture',namespace:'fixture'}));plugin.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:mock,loader:'js'}));}}]});
  const script=bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
  return template.replace(/<body>[\s\S]*<\/body>/,()=>'<body><div id="fixture-root"></div><script>'+script+'</script></body>');
 }
