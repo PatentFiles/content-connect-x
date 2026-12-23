@@ -38,6 +38,7 @@ export const supabase={
  functions:{invoke:async(name,{body}={})=>({data:reply(body?.action),error:null})},
  rpc:async(name)=>({data:name==='ccx_dashboard_action'?{schema_version:1,role,layout:defaultDashboardLayout(role),revision:1,checked_at:'2026-11-18T12:00:00Z',metrics:Object.fromEntries(widgetsForRole(role).map(w=>[w.id,{status:'ready',value:0,subtitle:'Isolated UI fixture — not live account activity'}]))}:[],error:null})
 };
+export const liveSupabase=supabase; // isolated fixture, no production connection
 export const supabaseConfiguration={ready:true};
 export const requireSupabase=()=>supabase;
 `;
@@ -76,7 +77,7 @@ try {
   const template=fs.readFileSync(base,'utf8')
    .replace('<head>','<head><base href="'+assetOrigin+'/">')
    .replace('</style>',paletteCss+'</style>');
- const bundle=await build({stdin:{contents:fixture,resolveDir:process.cwd(),sourcefile:'professional-fixture.jsx',loader:'jsx'},bundle:true,write:false,format:'iife',platform:'browser',define:{'process.env.NODE_ENV':'"production"','import.meta.env':'{}','window.location.pathname':'window.__stylePath','location.pathname':'window.__stylePath','window.location.search':'window.__styleSearch','location.search':'window.__styleSearch'},plugins:[{name:'isolated-professional-fixture',setup(b){b.onResolve({filter:/api\/supabaseClient/},()=>({path:'supabase',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:mock,loader:'js',resolveDir:process.cwd()}));}}]});
+ const bundle=await build({loader:{'.css':'empty'},stdin:{contents:fixture,resolveDir:process.cwd(),sourcefile:'professional-fixture.jsx',loader:'jsx'},bundle:true,write:false,format:'iife',platform:'browser',define:{'process.env.NODE_ENV':'"production"','import.meta.env':'{}','window.location.pathname':'window.__stylePath','location.pathname':'window.__stylePath','window.location.search':'window.__styleSearch','location.search':'window.__styleSearch'},plugins:[{name:'isolated-professional-fixture',setup(b){b.onResolve({filter:/api\/supabaseClient/},()=>({path:'supabase',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:mock,loader:'js',resolveDir:process.cwd()}));}}]});
  const html=template.replace(/<body>[\s\S]*<\/body>/,()=>`<body><div id="fixture-root"></div><script>window.__stylePath="/";window.__styleSearch="";window.__errors=[];window.addEventListener("error",e=>window.__errors.push(e.message));</script><script>${bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')}</script></body>`);
  browser=spawn(browserPath,['--headless','--no-sandbox','--disable-dev-shm-usage','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+path.join(folder,'profile'),'about:blank'],{stdio:['ignore','ignore','pipe']});
  const endpoint=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Browser startup timed out')),20000);let log='';browser.once('error',reject);browser.stderr.on('data',chunk=>{log+=chunk;const match=log.match(/DevTools listening on (ws:\/\/\S+)/);if(match){clearTimeout(timer);resolve(match[1]);}});});

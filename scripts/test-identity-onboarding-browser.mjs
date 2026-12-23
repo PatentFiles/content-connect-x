@@ -64,7 +64,7 @@ export const identityUploadTo=(endpoint,id,kind,file,options)=>identityUpload(id
 try{
  const fixturePath=path.join(folder,'source.html');await createControlFixture(fixturePath);
  const template=fs.readFileSync(fixturePath,'utf8');
- const bundle=await build({stdin:{contents:`import React from 'react';import {createRoot} from 'react-dom/client';import Gate from './src/supabase/AgeGateOnboarding.jsx';import Pilot from './src/supabase/IdentityPilot.jsx';const root=createRoot(document.getElementById('root'));window.__unmountIdentity=()=>root.unmount();root.render(window.__fixture.pilot?<Pilot/>:<Gate onReload={()=>window.__approval++} onSignOut={()=>window.__signout++}/>);`,loader:'jsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife',platform:'browser',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'isolated-api',setup(b){
+ const bundle=await build({loader:{'.css':'empty'},stdin:{contents:`import React from 'react';import {createRoot} from 'react-dom/client';import Gate from './src/supabase/AgeGateOnboarding.jsx';import Pilot from './src/supabase/IdentityPilot.jsx';const root=createRoot(document.getElementById('root'));window.__unmountIdentity=()=>root.unmount();root.render(window.__fixture.pilot?<Pilot/>:<Gate onReload={()=>window.__approval++} onSignOut={()=>window.__signout++}/>);`,loader:'jsx',resolveDir:process.cwd()},bundle:true,write:false,format:'iife',platform:'browser',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'isolated-api',setup(b){
   b.onResolve({filter:/(?:^|\/)identityApi(?:\.js)?$/},()=>({path:'identity',namespace:'fixture'}));
   b.onResolve({filter:/api\/supabaseClient/},()=>({path:'pilotClient',namespace:'fixture'}));
   b.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:args.path==='pilotClient'?`export const supabase={functions:{invoke:async(name,{body})=>({data:{...await window.__identityAction(body.action,body),test_only:true,admission_granted:false},error:null})}};`:args.path==='identity'?mock:'',loader:'js'}));
@@ -119,7 +119,7 @@ Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUser
  await evaluate(`(()=>{for(const [field,value] of [['given-name','Jordan'],['additional-name','Avery'],['family-name','Example']]){const el=document.querySelector('#root input[autocomplete="'+field+'"]');if(!el)throw Error('Missing '+field);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));}})()`);await evaluate("document.querySelector('#root input[type=checkbox]').click()");await wait(`!${button('Start verification')}.disabled`,'consented start');await click('Start verification');
  await wait("document.querySelectorAll('#root input[type=file]').length===2",'ID front/back');
  const start=await evaluate("window.__calls.find(c=>c.action==='start')");assert.equal(start.values.legal_name,'Jordan Avery Example');assert.equal(start.values.consent,true);assert.equal(start.values.notice_version,'synthetic-test-only');assert.equal('display_name' in start.values,false);assert.equal(await evaluate('window.__approval'),0);await record('consent and private legal name submitted without admission');
- await click('Open selfie camera');await wait(textIncludes('Camera permission denied'),'camera denial');assert.equal(await evaluate('window.__approval'),0);await record('camera denial remains restricted');
+ await click('Open face scanner');await wait(textIncludes('Camera permission denied'),'camera denial');assert.equal(await evaluate('window.__approval'),0);await record('camera denial remains restricted');
  await mount(state({session:session('collecting',{document_type:'passport'})}));assert.equal(await evaluate("document.querySelectorAll('#root input[type=file]').length"),1);await record('passport photo page only');
  await mount(state({enabled:false}));assert.equal(await evaluate(textIncludes('No ID uploads are accepted')),true);assert.equal(await evaluate(`Boolean(${button('Start verification')})`),false);assert.equal(await evaluate('window.__approval'),0);await record('disabled service blocks collection');
  await mount(state({email_confirmed:false}));await evaluate("document.querySelector('#root input[type=checkbox]').click()");assert.equal(await evaluate(`${button('Start verification')}.disabled`),true);await record('email confirmation required');
@@ -164,36 +164,32 @@ Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUser
  await mount(state({session:session('collecting',{uploaded:{front:true,back:true,selfie:false,capture:false}})}),{allowUploads:true});
  await evaluate("window.__cameraMode='stream'");
  assert.equal(await evaluate("Boolean(document.querySelector('video'))"),true,'Preview is mounted before the gesture');
- await click('Open selfie camera');await wait("Boolean("+button('Start head-turn capture')+")",'playable selfie camera');
- assert.equal(await evaluate("(()=>{const v=document.querySelector('video');return v.videoWidth>0&&!v.paused&&v.muted&&v.playsInline&&v.getBoundingClientRect().width>0;})()"),true);
- await record('cached camera permission opens a real inline video preview');
- assert.equal(await evaluate("document.querySelector('[data-capture-instructions]').textContent.includes('hold for three seconds')"),true);
- await click('Start head-turn capture');
- await wait("document.querySelector('[data-identity-countdown]')?.textContent==='3'",'visible 3–2–1 countdown');
- await wait("document.querySelector('[data-identity-countdown]')?.textContent==='2'",'visible second countdown step');
- await wait("document.querySelector('[data-identity-countdown]')?.textContent==='1'",'visible final countdown step');
- await wait("window.__uploadKind==='capture'",'complete two-turn live capture',30000);
+ await click('Open face scanner');await wait("Boolean(document.querySelector('[data-face-scan-line]'))",'hands-free scanner appears');
+ assert.equal(await evaluate("(()=>{const v=document.querySelector('video');return v.videoWidth>0&&!v.paused&&v.muted&&v.playsInline;})()"),true);
+ assert.match(await evaluate("document.querySelector('[data-capture-instructions]').textContent"),/face|line|lighting/i);
+ await wait("window.__uploadKind==='capture'",'complete timed face scan',15000);
  const capture=await evaluate('window.__capturePayload');
- assert.deepEqual(capture.frames.map(f=>f.phase),['turn1_start','turn1_peak','turn1_return','turn_start','turn_peak','turn_return']);
- assert.ok(capture.end_timestamp-capture.start_timestamp>=16000);assert.equal(capture.challenge_id,session().challenge_id);
+ assert.equal(capture.challenge_type,'face_scan');
+ assert.deepEqual(capture.frames.map(f=>f.phase),['scan_0','scan_1','scan_2','scan_3','scan_4','scan_5']);
+ assert.ok(capture.end_timestamp-capture.start_timestamp>=3000);assert.equal(capture.challenge_id,session().challenge_id);
  assert.equal(await evaluate("window.__tracks.every(t=>t.readyState==='ended')"),true,'Hardware released before upload');
  await evaluate("window.__uploadProgress({phase:'uploading',percent:50})");await wait(textIncludes('50% uploaded'),'capture upload progress');
- await evaluate('window.__finishUpload()');await wait(textIncludes('Your live capture is saved privately.'),'live capture saved');
- assert.equal(await evaluate('window.__approval'),0);await record('two real timed turns save a bound capture, never an account approval',1);
- await mount(state({session:session()}));await evaluate("window.__cameraMode='pending'");await click('Open selfie camera');
+ await evaluate('window.__finishUpload()');await wait(textIncludes('Your live capture is saved privately.'),'live scan saved');
+ assert.equal(await evaluate('window.__approval'),0);await record('hands-free scan saves session-bound frames without approving an account',1);
+ await mount(state({session:session()}));await evaluate("window.__cameraMode='pending'");await click('Open face scanner');
  await wait(textIncludes('Requesting camera permission'),'pending permission feedback');await click('Cancel camera request');
- await wait("Boolean("+button('Open selfie camera')+")",'cancel returns to retry');
+ await wait("Boolean("+button('Open face scanner')+")",'cancel returns to retry');
  await evaluate('window.__grantCamera()');await wait("window.__tracks.length>0&&window.__tracks.every(t=>t.readyState==='ended')",'late stream closed');
  await record('cancelled permission request cannot open a late camera');
- await mount(state({session:session()}));await evaluate("window.__cameraMode='stream';window.__blockPlayOnce=true");await click('Open selfie camera');
+ await mount(state({session:session()}));await evaluate("window.__cameraMode='stream';window.__blockPlayOnce=true");await click('Open face scanner');
  await wait("Boolean("+button('Start camera preview')+")",'gesture fallback visible');await click('Start camera preview');
- await wait("Boolean("+button('Start head-turn capture')+")",'tap resumes preview');assert.equal(await evaluate('window.__cameraCalls'),1);
- await click('Stop camera');await wait("window.__tracks.every(t=>t.readyState==='ended')",'stop releases hardware');
+ await wait("Boolean(document.querySelector('[data-face-scan-line]'))",'tap resumes automatic scan');assert.equal(await evaluate('window.__cameraCalls'),1);
+ await click('Cancel scan');await wait("window.__tracks.every(t=>t.readyState==='ended')",'cancel releases hardware');
  await record('autoplay rejection offers a working tap-to-start preview');
- await mount(state({session:session()}));await evaluate('window.__cameraPolicy=false');await click('Open selfie camera');
+ await mount(state({session:session()}));await evaluate('window.__cameraPolicy=false');await click('Open face scanner');
  await wait(textIncludes('embedded preview'),'camera-policy guidance');assert.equal(await evaluate('window.__cameraCalls'),0);await record('embedding policy failure is visible, not a dead button');
- await mount(state({session:session()}));await evaluate("window.__cameraMode='stream'");await click('Open selfie camera');
- await wait("Boolean("+button('Start head-turn capture')+")",'camera before unmount');await evaluate('window.__unmountIdentity()');
+ await mount(state({session:session()}));await evaluate("window.__cameraMode='stream'");await click('Open face scanner');
+ await wait("Boolean(document.querySelector('[data-face-scan-line]'))",'camera before unmount');await evaluate('window.__unmountIdentity()');
  await wait("window.__tracks.every(t=>t.readyState==='ended')",'unmount releases camera');await record('leaving the verification screen releases the camera');
 
  // The actual administrator pilot parent and capture child must agree after

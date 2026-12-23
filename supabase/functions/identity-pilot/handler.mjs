@@ -113,7 +113,7 @@ export function createPilotHandler({admin,authenticate,projectOrigin,fetchImpl=f
       if(raw.length>MAX_CAPTURE)throw Error();
       const c=validateCapture(JSON.parse(new TextDecoder().decode(raw)),s),frames=[],hashes=new Set();
       for(const f of c.frames){const b=decode(f.frame_base64);imageMime(b);const h=await digest(b);if(hashes.has(h))throw Error();hashes.add(h);frames.push({phase:f.phase,timestamp:f.timestamp,frame_base64:f.frame_base64});}
-      const clean={challenge_id:s.challenge_id,challenge_type:'head_turn',directions:s.directions,start_timestamp:c.start_timestamp,end_timestamp:c.end_timestamp,frames};
+      const clean={challenge_id:s.challenge_id,challenge_type:'face_scan',directions:s.directions,start_timestamp:c.start_timestamp,end_timestamp:c.end_timestamp,frames};
       const selfie=decode(frames[0].frame_base64);
       assets.push(['capture',new TextEncoder().encode(JSON.stringify(clean)),'application/json'],['selfie',selfie,imageMime(selfie)]);
      }else assets.push([body.kind,raw,imageMime(raw)]);

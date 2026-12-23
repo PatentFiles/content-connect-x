@@ -31,7 +31,9 @@ test('Railway worker and Supabase decision policy remain pinned and independent 
  assert.match(edge,/nameKey\(registered\.real_name\)!==nameKey\(suppliedName\)/);
  assert.match(edge,/crypto\.getRandomValues\(new Uint8Array\(32\)\)/);
  assert.match(worker,/ccx_decoded_pdf417/);
- assert.match(worker,/verifyHeadTurnLiveness/);
+ assert.match(worker,/capture_mode:'face_scan'/);
+  assert.match(worker,/pad_verified:false/);
+  assert.doesNotMatch(worker,/verifyHeadTurnLiveness/);
  assert.match(worker,/FaceRecognitionService/);
  assert.match(worker,/identity-verification/);
  assert.doesNotMatch(worker,/process\.env\.SUPABASE_SERVICE_ROLE_KEY/);

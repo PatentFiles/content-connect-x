@@ -180,7 +180,7 @@ export function createHandler({admin,authenticate,assurance=async()=>null,fetchI
      let capture;try{capture=validateCapture(JSON.parse(new TextDecoder().decode(raw)),s);}catch{throw new RequestError('The camera challenge is invalid. Capture again.');}
      const frames=[];const hashes=new Set();
      for(const frame of capture.frames){const b=unbase64(frame.frame_base64);imageMime(b);const hash=await digest(b);if(hashes.has(hash))throw new RequestError('Capture a new live sequence.');hashes.add(hash);frames.push({phase:frame.phase,timestamp:frame.timestamp,frame_base64:frame.frame_base64});}
-     const clean={challenge_id:s.challenge_id,challenge_type:'head_turn',directions:s.directions,start_timestamp:capture.start_timestamp,end_timestamp:capture.end_timestamp,frames};
+     const clean={challenge_id:s.challenge_id,challenge_type:'face_scan',directions:s.directions,start_timestamp:capture.start_timestamp,end_timestamp:capture.end_timestamp,frames};
      const first=unbase64(frames[0].frame_base64);
      assets.push(['capture',new TextEncoder().encode(JSON.stringify(clean)),'application/json'],['selfie',first,imageMime(first)]);
     }else assets.push([body.kind,raw,imageMime(raw)]);

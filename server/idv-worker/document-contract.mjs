@@ -53,4 +53,4 @@ export function compareDocumentFields(front,back,nameKey){
  ])if(!good)mismatches.push(field);
  return {passed:mismatches.length===0,mismatches};
 }
-export const WORKER_REVISION='ccx-document-date-normalization-2026-11-21-v5';
+export const WORKER_REVISION='ccx-face-scan-review-only-2026-12-23-v6';

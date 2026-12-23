@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {headTurnPlan,runHeadTurnSequence} from '../src/supabase/identityCaptureSequence.mjs';
+import {runFaceScanSequence,FACE_SCAN_PHASES,SCAN_INTERVAL_MS} from '../src/supabase/identityCaptureSequence.mjs';
 import {mergeIdentitySnapshot,identityResultTitle,identityDiagnosticHelp} from '../src/supabase/identityResultState.mjs';
 import {decodedUSDocument,usDocumentDate,compareDocumentFields,middleInitialJoinedByOCR} from '../server/idv-worker/document-contract.mjs';
 import {sanitizedCheckDetails} from '../supabase/functions/identity-pilot/check-details.mjs';
@@ -10,23 +10,27 @@ const raw=(changes={})=>{
  const f={DCS:'EXAMPLE',DAC:'JORDAN',DAD:'A',DAQ:'SYNTHETIC123',DBB:'06151990',DBA:'06152035',...changes};
  return '@\n\x1e\rANSI 636026080102DL00410288DL'+Object.entries(f).map(([k,v])=>k+v).join('\n')+'\n';
 };
-const baseReport=()=>({schema:SCHEMA,engine_revision:ENGINE_REVISION,session_id:'test',evidence_hashes:Object.fromEntries(['front','back','selfie','capture'].map(k=>[k,'a'.repeat(64)])),document:{type:'drivers_license',country:'US',name:'JORDAN A EXAMPLE',dob:'1990-06-15',expiry:'2035-06-15',number:'SYNTHETIC123',fields_confident:true,cross_checked:true,authenticity_passed:true},face:{matched:true,distance:.4,liveness_passed:true,frame_identity_passed:true}});
+const baseReport=()=>({schema:SCHEMA,engine_revision:ENGINE_REVISION,capture_mode:'face_scan',session_id:'test',evidence_hashes:Object.fromEntries(['front','back','selfie','capture'].map(k=>[k,'a'.repeat(64)])),document:{type:'drivers_license',country:'US',name:'JORDAN A EXAMPLE',dob:'1990-06-15',expiry:'2035-06-15',number:'SYNTHETIC123',fields_confident:true,cross_checked:true,authenticity_passed:true},face:{matched:true,distance:.4,liveness_passed:true,pad_verified:true,frame_identity_passed:true}});
 const baseSession=()=>({id:'test',document_type:'drivers_license',issuing_country:'US',legal_name:'Jordan A Example',evidence:Object.fromEntries(['front','back','selfie','capture'].map(k=>[k,{sha256:'a'.repeat(64)}]))});
-test('both directions and three-second holds are explained before capture',()=>{
- const plan=headTurnPlan(['right','left']);assert.equal(plan[0].direction,'right');assert.match(plan[0].instruction,/hold for three seconds/);assert.match(plan[1].instruction,/left/);assert.throws(()=>headTurnPlan(['up','left']));assert.throws(()=>headTurnPlan(null));
-});
-test('guided real timing preserves the six server-required phases and minimum turn durations',async()=>{
+test('hands-free scan captures six timed frames and advances a top-to-bottom visual guide',async()=>{
  let now=0;const cues=[],controller=new AbortController();
- const result=await runHeadTurnSequence({directions:['left','right'],signal:controller.signal,clock:()=>now,delay:async ms=>{now+=ms;},frame:phase=>({phase,timestamp:now,frame_base64:'a'.repeat(16)}),onCue:cue=>cues.push(cue)});
- assert.deepEqual(cues.slice(0,3).map(c=>c.countdown),[3,2,1]);
- for(const step of [1,2])assert.deepEqual(cues.filter(c=>c.step===step&&c.stage==='hold'&&c.countdown!==null).map(c=>c.countdown),[3,2,1]);
- const payload={...result,challenge_id:'fixture',challenge_type:'head_turn',directions:['left','right']};
+ const result=await runFaceScanSequence({signal:controller.signal,clock:()=>now,delay:async ms=>{now+=ms;},
+  frame:phase=>({phase,timestamp:now,frame_base64:'QUFBQUFBQUFBQUFB'}),onCue:cue=>cues.push(cue)});
+ assert.deepEqual(result.frames.map(f=>f.phase),FACE_SCAN_PHASES);
+ assert.deepEqual(cues.map(c=>c.progress),[0,20,40,60,80,100,100]);
+ assert.equal(now,6*SCAN_INTERVAL_MS);
+ const payload={...result,challenge_id:'fixture',challenge_type:'face_scan',directions:['left','right']};
  assert.equal(validateCapture(payload,{challenge_id:'fixture',directions:['left','right']}),payload);
- assert.equal(result.frames.length,6);assert.equal(now,22000);assert.equal(result.end_timestamp-result.start_timestamp,19000);
 });
-test('cancelling countdown cannot capture or upload further frames',async()=>{
- const c=new AbortController();let frames=0;
- await assert.rejects(runHeadTurnSequence({directions:['left','left'],signal:c.signal,clock:()=>0,delay:async()=>{c.abort();},frame:()=>{frames++;},onCue:()=>{}}),{name:'AbortError'});assert.equal(frames,0);
+test('cancelled face scan never captures another frame',async()=>{
+ const controller=new AbortController();let frames=0;
+ await assert.rejects(runFaceScanSequence({signal:controller.signal,clock:()=>0,delay:async()=>{controller.abort();},frame:phase=>{frames++;return{phase};},onCue:()=>{}}),{name:'AbortError'});
+ assert.equal(frames,1);
+});
+test('old head-turn challenge cannot be submitted as a face scan',()=>{
+ const phases=FACE_SCAN_PHASES.map((phase,i)=>({phase,timestamp:i*SCAN_INTERVAL_MS,frame_base64:'QUFBQUFBQUFBQUFB'}));
+ const payload={challenge_id:'fixture',challenge_type:'head_turn',directions:['left','right'],start_timestamp:0,end_timestamp:4200,frames:phases};
+ assert.throws(()=>validateCapture(payload,{challenge_id:'fixture',directions:['left','right']}));
 });
 for(const status of ['approved','review_required','name_mismatch','age_restricted','expired','cancelled'])test('late pending poll cannot erase '+status,()=>{
  const old={enabled:true,session:{id:'same',status,diagnostics:{face_matched:true}}};
@@ -58,7 +62,7 @@ test('front and decoded back use equivalent date formats without dropping identi
  assert.ok(compareDocumentFields(front,{...back,id_number:'OTHER'},nameKey).mismatches.includes('document_number'));
 });
 test('diagnostic allowlist removes private values and unbounded metadata',()=>{
- const safe=sanitizedCheckDetails({raw_text:'PRIVATE',document_number:'SECRET',worker_revision:'<private>',processing_ms:Infinity,low_confidence_fields:['date_of_birth','SECRET','date_of_birth'],authenticity_score:5,frame_checks:[{phase:'turn_start',face_present:true,embedding:[1,2],raw_text:'PRIVATE'}],turn_checks:[{direction:'left',failed_checks:['return_to_center','PRIVATE'],message:'PRIVATE'}]});
+ const safe=sanitizedCheckDetails({raw_text:'PRIVATE',document_number:'SECRET',worker_revision:'<private>',processing_ms:Infinity,low_confidence_fields:['date_of_birth','SECRET','date_of_birth'],authenticity_score:5,frame_checks:[{phase:'scan_2',face_present:true,embedding:[1,2],raw_text:'PRIVATE'}],scan_checks:{six_frames:true,passive_pad_verified:false,message:'PRIVATE'}});
  assert.equal(safe.worker_revision,null);assert.equal(safe.processing_ms,null);assert.equal(safe.authenticity_score,null);assert.deepEqual(safe.low_confidence_fields,['date_of_birth']);assert.doesNotMatch(JSON.stringify(safe),/PRIVATE|SECRET|embedding|raw_text/);
  assert.deepEqual(sanitizedCheckDetails(null),{});
 });
@@ -73,10 +77,11 @@ for(const key of ['fields_confident','cross_checked','authenticity_passed'])test
 for(const key of ['liveness_passed','frame_identity_passed'])test('passing document and central face cannot override '+key,()=>{
  const report=baseReport();report.face[key]=false;assert.equal(decide(report,baseSession(),'2026-11-19').status,'review_required');
 });
-test('a complete valid report approves automatically while an omitted middle initial requires correction',()=>{
+test('a synthetic vetted PAD report approves only when all other checks pass while an omitted middle initial requires correction',()=>{
  const report=baseReport(),session=baseSession();assert.equal(decide(report,session,'2026-11-19').status,'approved');
  session.legal_name='Jordan Example';assert.equal(decide(report,session,'2026-11-19').status,'name_mismatch');
 });
+test('an unvalidated face scan never creates a passing liveness decision',()=>{const r=baseReport();r.face.pad_verified=false;assert.equal(decide(r,baseSession(),'2026-11-19').reason,'passive_liveness_unverified');});
 test('worker and Edge core policies remain identical',()=>assert.equal(fs.readFileSync('server/idv-worker/policy.mjs','utf8'),fs.readFileSync('supabase/functions/identity-verification/policy.mjs','utf8')));
 
 test('middle initial fused by OCR is matched only when barcode corroborates all fields',()=>{
