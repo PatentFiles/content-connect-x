@@ -57,9 +57,17 @@ test('manual uploads endpoint is retired even for a signed-in account',async()=>
  reset();assert.equal((await call('submit-age-verification','upload',{id_path:'fixture'})).status,410);assert.equal(rpcs.length,0);
 });
 test('membership uses server price and real authenticated subject, not forged body price/actor',async()=>{
- reset();const r=await call('membership-billing','create_checkout',{plan_code:'creator_pro',user_id:peer,price:0});assert.equal(r.status,201);
+ reset();const r=await call('membership-billing','create_checkout',{plan_code:'creator_pro',user_id:peer,price:0,renewal_terms_accepted:true,terms_version:'ccx-renewal-2026-12-23'});assert.equal(r.status,201);
+ assert.equal(state.ccx_membership_checkout_acceptances[0].user_id,uid);
+ assert.equal(state.ccx_membership_checkout_acceptances[0].amount_cents,1999);
+ assert.equal(state.ccx_membership_checkout_acceptances[0].billing_mode,'recurring');
  assert.equal(rpcs[0].args.p_user,uid);assert.equal(new URL(r.body.checkout_url).searchParams.get('initialPrice'),'19.99');assert.equal(r.body.period_days,30);
  assert.doesNotMatch(JSON.stringify(r.body),/fixture-salt|fixture-never-live-secret/);
+});
+test('checkout cannot be created without explicit renewal acceptance',async()=>{
+ reset();const r=await call('membership-billing','create_checkout',{plan_code:'creator_pro'});
+ assert.equal(r.status,400);assert.equal(rpcs.length,0);
+ assert.equal((state.ccx_membership_checkout_acceptances||[]).length,0);
 });
 test('unconfigured recurring membership fails closed and status does not expose credentials',async()=>{
  reset();delete environment.CCBILL_MEMBERSHIP_SALT;const r=await call('membership-billing','status');assert.equal(r.status,200);assert.equal(r.body.ready,false);
