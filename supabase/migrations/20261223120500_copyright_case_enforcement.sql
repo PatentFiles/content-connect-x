@@ -186,7 +186,7 @@ revoke all on function public.ccx_copyright_case_action(uuid,text,uuid,text) fro
 grant execute on function public.ccx_copyright_case_action(uuid,text,uuid,text) to authenticated;
 -- Safe staff-only summary; never expose complainant identifiers or evidence to public.
 create or replace function ccx_workspace_private.ccx_copyright_case_status(p_case uuid)
-returns jsonb language plpgsql security definer set search_path='' as $
+returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid();item public.ccx_trust_requests;h public.ccx_copyright_media_holds;strikes integer:=0;
 begin
  if u is null or coalesce(auth.jwt()->>'aal','')<>'aal2'
@@ -206,13 +206,13 @@ begin
  'claimant_notified_at',h.claimant_notified_at,'eligible_restore_at',h.eligible_restore_at,
  'court_action_at',h.court_action_at,'restored_at',h.restored_at)end,
  'strikes',strikes,'assigned_to_me',item.assigned_reviewer_id=u);
-end $;
+end $$;
 revoke all on function ccx_workspace_private.ccx_copyright_case_status(uuid) from public,anon;
 grant execute on function ccx_workspace_private.ccx_copyright_case_status(uuid) to authenticated;
 create or replace function public.ccx_copyright_case_status(p_case uuid)
-returns jsonb language sql security invoker set search_path='' as $
+returns jsonb language sql security invoker set search_path='' as $$
  select ccx_workspace_private.ccx_copyright_case_status(p_case);
-$;
+$$;
 revoke all on function public.ccx_copyright_case_status(uuid) from public,anon;
 grant execute on function public.ccx_copyright_case_status(uuid) to authenticated;
 
