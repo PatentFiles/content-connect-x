@@ -7,6 +7,7 @@ import {runFaceScanSequence} from './identityCaptureSequence.mjs';
 import {Camera,Loader2,ScanFace} from 'lucide-react';
 import {cameraAbort,cameraAccessIssue,cameraErrorMessage,requestIdentityCamera,playIdentityPreview,stopTracks,cameraDelay} from './identityCamera.mjs';
 
+/** @param {{session:any,disabled?:boolean,onCapture:(file:File)=>Promise<void>,onBusyChange?:(busy:boolean)=>void}} props */
 export default function LiveIdentityCamera({session,disabled=false,onCapture,onBusyChange=()=>{}}){
  const [phase,setPhase]=useState('idle'),[instruction,setInstruction]=useState(''),[error,setError]=useState(''),[progress,setProgress]=useState(0);
  const video=useRef(null),media=useRef(null),controller=useRef(null),epoch=useRef(0),alive=useRef(true);
