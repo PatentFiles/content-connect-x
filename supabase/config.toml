@@ -141,3 +141,9 @@ verify_jwt = true
 
 [functions.annual-recap]
 verify_jwt = true
+
+[functions.platform-marketing-optout]
+verify_jwt = false
+
+[functions.platform-marketing-worker]
+verify_jwt = false
