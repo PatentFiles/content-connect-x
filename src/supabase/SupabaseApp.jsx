@@ -41,6 +41,7 @@ import {useAuthAppearance} from './authAppearance';
 import PublicPricing from './PublicPricing';
 import BrandWordmark from './BrandWordmark';
 import AgeGateOnboarding from './AgeGateOnboarding';
+import {signupDobResult} from './signupAgePolicy.mjs';
 const HostCrossMarketplace = React.lazy(() => import('./HostCrossMarketplace'));
 import {   AlertTriangle, Loader2, RefreshCw, Eye, EyeOff } from 'lucide-react';
 
@@ -65,6 +66,8 @@ export default function SupabaseApp() {
   const [billing,setBilling] = useState(null);
   const [security,setSecurity] = useState(null);
   const [fullName,setFullName] = useState('');
+   const [declaredDob,setDeclaredDob] = useState('');
+   const [acceptAgeTerms,setAcceptAgeTerms] = useState(false);
   const [displayName,setDisplayName] = useState('');
   const [email,setEmail] = useState('');
   const [password,setPassword] = useState('');
@@ -227,9 +230,14 @@ export default function SupabaseApp() {
     try {
       const client=requireSupabase();
       if(signUp&&(fullName.trim().length<2||displayName.trim().length<2))throw Error('Enter your name and public display name.');
+      if(signUp){
+        const age=signupDobResult(declaredDob);
+        if(!age.eligible)throw Error(age.reason==='underage'?'You must be over 18 to register. Eligible accounts begin the day after the eighteenth birthday.':'Enter a valid date of birth.');
+        if(!acceptAgeTerms)throw Error('Confirm your age and accept the registration terms before continuing.');
+      }
       const {data,error:authError} = signUp
         ? await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin,
-            data:{full_name:fullName.trim(),display_name:displayName.trim()}}})
+            data:{full_name:fullName.trim(),display_name:displayName.trim(),declared_date_of_birth:declaredDob}}})
         : await client.auth.signInWithPassword({email,password});
       if(authError) throw authError;
       if(signUp && !data.session) setNotice('Check your inbox to confirm your email, then sign in.');
@@ -344,6 +352,15 @@ export default function SupabaseApp() {
               <label className="block text-sm font-medium">Public display name
                 <input className={input+' mt-2'} autoComplete="nickname" value={displayName} onChange={e=>setDisplayName(e.target.value)} required minLength={2} maxLength={80}/>
                 <span className="mt-1 block text-xs text-[var(--cc-text-secondary)]">Choose the professional name people will see on your profile.</span>
+              </label>
+              <label className="block text-sm font-medium">Date of birth (required)
+                <input className={input+' mt-2'} type="date" autoComplete="bday" value={declaredDob}
+                  onChange={e=>setDeclaredDob(e.target.value)} required max={new Date().toISOString().slice(0,10)}/>
+                <span className="mt-1 block text-xs text-[var(--cc-text-secondary)]">You must be an adult. Your date of birth will be checked against your government-issued photo ID; a mismatch prevents automatic approval.</span>
+              </label>
+              <label className="flex items-start gap-3 text-sm leading-6">
+                <input type="checkbox" checked={acceptAgeTerms} onChange={e=>setAcceptAgeTerms(e.target.checked)} required className="mt-1 h-5 w-5 shrink-0"/>
+                <span>I confirm I am at least 18 and that my legal name and birth date are accurate. I agree to the <a className="underline" href="/trust/terms">Terms of Service</a> and acknowledge the identity-verification, fraud-investigation and evidence-retention notice shown before ID upload.</span>
               </label>
             </>}
 
