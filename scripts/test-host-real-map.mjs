@@ -18,7 +18,15 @@ let browser,socket;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 try{
  let up=false;
- for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Vite exited');try{if((await fetch(origin,{redirect:'error'})).ok){up=true;break;}}catch{} await pause(200);}
+ // Intentional HTTP is restricted to this test's 127.0.0.1 Vite instance;
+ // no user data or credentials are present, and redirects are forbidden.
+ for(let i=0;i<100;i++){
+  if(server.exitCode!==null)throw Error('Vite exited');
+  try{
+   if((await fetch(origin,{redirect:'error'})).ok){up=true;break;} // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
+  }catch{}
+  await pause(200);
+ }
  assert.ok(up,'Map fixture server unavailable');
  browser=spawn(chrome,['--headless','--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+path.join(temp,'chrome'),'about:blank'],{stdio:['ignore','ignore','pipe']});
  const endpoint=await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Chromium startup timed out')),30000);let logs='';browser.stderr.on('data',chunk=>{logs+=chunk;const m=logs.match(/DevTools listening on (ws:\/\/\S+)/);if(m){clearTimeout(t);resolve(m[1]);}});browser.once('error',reject);});
