@@ -40,6 +40,7 @@ export const supabase={
 };
 export const supabaseConfiguration={ready:true};
 export const requireSupabase=()=>supabase;
+export const liveSupabase=supabase;
 `;
 const fixture=`
 import React from 'react';import {createRoot} from 'react-dom/client';
