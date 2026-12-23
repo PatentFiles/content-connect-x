@@ -63,7 +63,11 @@ export default function LiveIdentityCamera({session,disabled=false,onCapture,onB
  const preview=async run=>{
   try{
    await playIdentityPreview(video.current,media.current,{signal:controller.current?.signal});
-   if(current(run))await scan(run);
+   if(current(run)){
+    setPhase('ready');setInstruction('Center your face inside the oval. Scanning starts automatically.');
+    await cameraDelay(1400,controller.current?.signal);
+    if(current(run))await scan(run);
+   }
   }catch(issue){
    if(!current(run))return;
    if(issue?.name==='NotAllowedError'){setPhase('playback_required');setInstruction('Tap Start camera preview to continue the scan.');}
@@ -87,15 +91,15 @@ export default function LiveIdentityCamera({session,disabled=false,onCapture,onB
   }catch(e){if(current(run)){release();setPhase('error');setInstruction('');setError(cameraErrorMessage(e));}}
  };
  const resume=()=>{if(!disabled){setPhase('starting');void preview(epoch.current);}};
- const capturing=phase==='capturing',visible=!['idle','error','uploading'].includes(phase);
+ const capturing=phase==='capturing',scanningView=['ready','capturing'].includes(phase),visible=!['idle','error','uploading'].includes(phase);
  const embedded=typeof window!=='undefined'&&window.self!==window.top;
  return <section className="rounded-xl border p-4" data-identity-camera="true" aria-label="Face scanner">
   <h2 className="flex items-center gap-2 font-semibold"><ScanFace size={20} aria-hidden="true"/> Face scan</h2>
   <p className="mt-2 text-sm leading-6">Center your face and look straight at the camera. A scanning line travels from your forehead to your chin. <strong>No head turns are required.</strong></p>
   <p data-capture-instructions="true" className="mt-2 text-xs text-[var(--cc-text-secondary)]">Use even lighting with both eyes visible. The scanning line guides image capture; identity and live-presence checks happen securely on the server.</p>
-  <div hidden={!visible} className={capturing?'fixed inset-0 z-[110] overflow-hidden bg-black':'mt-3 overflow-hidden rounded-xl bg-slate-900'} data-capture-fullscreen={capturing}>
-   <video ref={video} autoPlay playsInline muted aria-label="Live camera preview" className={capturing?'absolute inset-0 h-full w-full -scale-x-100 object-cover':'aspect-[4/3] w-full -scale-x-100 object-contain'}/>
-   {capturing&&<>
+  <div hidden={!visible} className={scanningView?'fixed inset-0 z-[110] overflow-hidden bg-black':'mt-3 overflow-hidden rounded-xl bg-slate-900'} data-capture-fullscreen={scanningView}>
+   <video ref={video} autoPlay playsInline muted aria-label="Live camera preview" className={scanningView?'absolute inset-0 h-full w-full -scale-x-100 object-cover':'aspect-[4/3] w-full -scale-x-100 object-contain'}/>
+   {scanningView&&<>
     <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/75"/>
     <div className="pointer-events-none absolute inset-0 grid place-items-center">
      <div className="relative h-[min(62dvh,450px)] w-[min(80vw,360px)] overflow-hidden rounded-[48%] border-2 border-white/75 shadow-[0_0_24px_rgba(255,255,255,0.25)]" aria-hidden="true">
@@ -104,16 +108,16 @@ export default function LiveIdentityCamera({session,disabled=false,onCapture,onB
      </div>
     </div>
     <div className="pointer-events-none absolute inset-x-4 top-[max(2.5rem,env(safe-area-inset-top))] text-center text-white">
-     <p className="text-lg font-semibold">Scanning your face</p><p className="mt-1 text-sm">{instruction}</p>
+     <p className="text-lg font-semibold">{capturing?'Scanning your face':'Position your face'}</p><p className="mt-1 text-sm">{instruction}</p>
      <p className="mt-2 text-base font-semibold tabular-nums" aria-label={'Face scan '+progress+' percent'}>{progress}%</p>
     </div>
     <button type="button" onClick={close} className="absolute bottom-[max(2rem,env(safe-area-inset-bottom))] left-1/2 z-30 min-h-12 -translate-x-1/2 rounded-full border border-white/60 bg-black/70 px-8 py-3 font-semibold text-white">Cancel scan</button>
    </>}
   </div>
-  {instruction&&!capturing&&<p role="status" aria-live="polite" className="mt-3 flex items-start gap-2 text-sm">{['requesting','starting','uploading'].includes(phase)&&<Loader2 size={17} className="mt-0.5 shrink-0 animate-spin" aria-hidden="true"/>}{instruction}</p>}
+  {instruction&&!scanningView&&<p role="status" aria-live="polite" className="mt-3 flex items-start gap-2 text-sm">{['requesting','starting','uploading'].includes(phase)&&<Loader2 size={17} className="mt-0.5 shrink-0 animate-spin" aria-hidden="true"/>}{instruction}</p>}
   {error&&<div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}{embedded&&<a href={window.location.href} target="_blank" rel="noopener noreferrer" className="mt-2 block underline">Open in a new tab</a>}</div>}
   {['idle','error'].includes(phase)&&<button type="button" disabled={disabled} onClick={open} className="ccx-secondary mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3"><Camera size={18} aria-hidden="true"/> Open face scanner</button>}
   {phase==='playback_required'&&<button type="button" disabled={disabled} onClick={resume} className="ccx-primary mt-3 min-h-11 w-full rounded-xl px-4 py-3">Start camera preview</button>}
-  {visible&&!capturing&&<button type="button" onClick={close} className="mt-3 min-h-11 w-full text-sm">Stop camera</button>}
+  {visible&&!scanningView&&<button type="button" onClick={close} className="mt-3 min-h-11 w-full text-sm">Stop camera</button>}
  </section>;
 }
