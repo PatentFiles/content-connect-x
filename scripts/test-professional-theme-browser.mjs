@@ -38,6 +38,7 @@ export const supabase={
  functions:{invoke:async(name,{body}={})=>({data:reply(body?.action),error:null})},
  rpc:async(name)=>({data:name==='ccx_dashboard_action'?{schema_version:1,role,layout:defaultDashboardLayout(role),revision:1,checked_at:'2026-11-18T12:00:00Z',metrics:Object.fromEntries(widgetsForRole(role).map(w=>[w.id,{status:'ready',value:0,subtitle:'Isolated UI fixture — not live account activity'}]))}:[],error:null})
 };
+export const liveSupabase=supabase; // isolated fixture, no production connection
 export const supabaseConfiguration={ready:true};
 export const requireSupabase=()=>supabase;
 `;
