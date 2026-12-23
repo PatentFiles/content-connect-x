@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read # gitleaks must inspect PR commits without write access
 concurrency:
   group: enterprise-security-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: true
