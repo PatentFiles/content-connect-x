@@ -16,6 +16,17 @@ export function validateTrustRequest(raw){
  if(payload.details.length<10)throw Error('Describe your request in at least 10 characters.');
  if(payload.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email))throw Error('Enter a valid contact email.');
  if(payload.kind==='ncii'&&(!payload.authorized||!payload.good_faith||payload.signature.length<2||!payload.email||payload.locator.length<3))throw Error('A removal request needs a locator, contact email, electronic signature and both declarations.');
+ if(payload.kind==='copyright'){
+   if(!['takedown','counter_notice','general_concern'].includes(payload.scope))
+     throw Error('Choose a copyright notice type.');
+   if(!payload.email||payload.locator.length<3)
+     throw Error('Provide contact email and the affected material or original location.');
+   if(payload.scope!=='general_concern'&&(
+     payload.signature.length<2||payload.case_reference.length<3||
+     payload.agency.length<8||payload.jurisdiction.length<7||
+     !payload.authorized||!payload.good_faith))
+     throw Error('A formal notice needs copyrighted-work identification, mailing address, telephone, signature and sworn declarations.');
+ }
  if(payload.kind==='law_enforcement'&&(!payload.email||['agency','jurisdiction','case_reference'].some(k=>payload[k].length<2)||['legal_basis','scope'].some(k=>payload[k].length<5)))throw Error('Provide agency, jurisdiction, official contact, case reference, legal basis and narrow scope.');
  return {payload,idempotency:raw.idempotency_key};
 }
