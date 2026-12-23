@@ -131,7 +131,7 @@ begin
  if exists(select 1 from public.platform_marketing_contacts where id=item.contact_id and suppressed_at is not null)
  then p_outcome:='skipped';end if;
  update public.platform_marketing_deliveries
- set status=case when p_outcome='retry' and attempts>=4 then 'failed' else p_outcome end,
+ set status=case when p_outcome='retry' and attempts>=5 then 'failed' else p_outcome end,
  last_attempt_at=now(),
  remote_id=case when p_outcome='sent' then left(coalesce(p_remote,''),120) else remote_id end,
  sent_at=case when p_outcome='sent' then now() else sent_at end
