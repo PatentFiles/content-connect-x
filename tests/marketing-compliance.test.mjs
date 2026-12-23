@@ -22,7 +22,7 @@ test('concurrent email jobs are leased with atomic database update and bounded r
  assert.match(sql,/for update of d skip locked/);
  assert.match(sql,/set status='sending',attempts=d\.attempts\+1/);
  assert.match(sql,/d\.status='sending' and d\.last_attempt_at/);
- assert.match(sql,/if p_outcome='retry' and attempts>=5/);
+ assert.match(sql,/when p_outcome='retry' and attempts>=5/);
 });
 test('marketing worker blocks unauthenticated sends and supports required unsubscribe headers',()=>{
  const worker=read('../supabase/functions/platform-marketing-worker/index.ts');
