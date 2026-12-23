@@ -5,7 +5,7 @@ export const SCHEMA = 'ccx-idv-engine-v1';
 export const MAX_IMAGE = 8 * 1024 * 1024;
 export const MAX_CAPTURE = 2 * 1024 * 1024;
 export const TYPES = ['passport', 'drivers_license', 'national_id'];
-export const PHASES = ['turn1_start','turn1_peak','turn1_return','turn_start','turn_peak','turn_return'];
+export const PHASES = ['scan_0','scan_1','scan_2','scan_3','scan_4','scan_5'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function identifier(value) {
   if (typeof value !== 'string' || !UUID.test(value)) throw Error('Invalid identifier');
@@ -44,22 +44,23 @@ export function imageMime(bytes) {
   throw Error('Use a JPEG or PNG image.');
 }
 export function validateCapture(value, session) {
-  if (!value || value.challenge_id !== session.challenge_id || value.challenge_type !== 'head_turn'
+  if (!value || value.challenge_id !== session.challenge_id || value.challenge_type !== 'face_scan'
       || !Array.isArray(value.directions) || !Array.isArray(session.directions)
       || value.directions.length!==2 || value.directions.some(d=>!['left','right'].includes(d))
       || value.directions.join(',') !== session.directions.join(',')
       || !Array.isArray(value.frames) || value.frames.length !== PHASES.length) throw Error('Capture challenge does not match this session.');
   const duration = value.end_timestamp-value.start_timestamp;
   if (!Number.isFinite(value.start_timestamp) || !Number.isFinite(value.end_timestamp)
-      || !Number.isFinite(duration) || duration<16000 || duration>90000) throw Error('Please complete a new live camera capture.');
+      || !Number.isFinite(duration) || duration<3000 || duration>15000) throw Error('Please complete a new live camera capture.');
   for (let i=0;i<PHASES.length;i++) {
     const f=value.frames[i];
     if (f?.phase!==PHASES[i] || typeof f.frame_base64!=='string' || f.frame_base64.length<16 || f.frame_base64.length>200000
         || !/^[A-Za-z0-9+/]+={0,2}$/.test(f.frame_base64) || f.frame_base64.length%4!==0
         || !Number.isFinite(f.timestamp) || f.timestamp<value.start_timestamp || f.timestamp>value.end_timestamp
-        || (i>0 && f.timestamp-value.frames[i-1].timestamp<1000)) throw Error('Invalid camera evidence. Please capture again.');
+        || (i>0 && (f.timestamp-value.frames[i-1].timestamp<500 || f.timestamp-value.frames[i-1].timestamp>2500))) throw Error('Invalid camera evidence. Please capture again.');
   }
-  for (const offset of [0,3]) if (value.frames[offset+2].timestamp-value.frames[offset].timestamp<8000) throw Error('Complete both camera turns slowly.');
+  if(value.frames.at(-1).timestamp-value.frames[0].timestamp<3000)throw Error('A new timed face scan is required.');
+  if(value.end_timestamp-value.frames.at(-1).timestamp>1800)throw Error('Invalid scan completion timing.');
   return value;
 }
 /** Call only with a response obtained over HTTPS from the server-configured worker. */
@@ -71,6 +72,7 @@ export function decide(report, session, today) {
   for (const kind of ['front','selfie','capture',...(session.document_type==='passport'?[]:['back'])]) {
     if (!/^[a-f0-9]{64}$/.test(session.evidence?.[kind]?.sha256||'') || report.evidence_hashes?.[kind]!==session.evidence[kind].sha256) return review('evidence_mismatch');
   }
+  if(report.capture_mode!=='face_scan')return review('capture_mode_mismatch');
   const doc=report.document, face=report.face;
   if (!doc || doc.type!==session.document_type || doc.country!==session.issuing_country) return review('document_mismatch');
   if (doc.fields_confident!==true || doc.cross_checked!==true || doc.authenticity_passed!==true) return review('document_checks_incomplete');
@@ -79,8 +81,12 @@ export function decide(report, session, today) {
   if (typeof doc.number!=='string' || doc.number.trim().length<3 || doc.number.length>100) return review('document_number_uncertain');
   let readName;
   try { readName=legalName(doc.name); } catch { return review('legal_name_uncertain'); }
-  if (face?.matched!==true || !Number.isFinite(face.distance) || face.distance<0 || face.distance>0.5
-      || face.liveness_passed!==true || face.frame_identity_passed!==true) return review('face_or_liveness_not_verified');
+  if(face?.matched!==true||!Number.isFinite(face.distance)||face.distance<0||face.distance>0.5
+      ||face.frame_identity_passed!==true)return review('face_or_liveness_not_verified');
+  // The animated scan and matching webcam frames are NOT validated liveness.
+  // A qualified, independently tested presentation attack detector must attest
+  // this session before we can approve or age-block a person as verified.
+  if(face.liveness_passed!==true||face.pad_verified!==true)return review('passive_liveness_unverified');
   const eligible=eligibilityDate(doc.dob);
   if (!eligible) return review('birth_date_uncertain');
   if (today<eligible) {
@@ -97,6 +103,7 @@ export function publicMessage(status, reason, eligible) {
     : `The date of birth on your ID indicates that you are under 18. You are not permitted to use Content Connect. You may verify again on ${eligible} (UTC), the day after your eighteenth birthday. If the date was read incorrectly, request a review.`;
   if (status==='name_mismatch') return 'The legal name on your account does not match the name read from your ID. Enter the full legal name printed on your ID, or request a review if it was read incorrectly. Your public display name will not change.';
   if (status==='approved') return 'Your identity and age checks are complete.';
+  if(status==='review_required'&&reason==='passive_liveness_unverified')return 'Your face scan was captured, but an independently validated live-presence check is unavailable. Your account stays restricted. Request a review; a scanning animation cannot approve an identity.';
   if (status==='review_required') return 'We could not confidently verify every required check. Your account remains restricted. Request a review or start a new attempt with a clear, valid ID.';
   if (status==='retryable_error') return 'Verification could not finish. Your account remains restricted. Please retry.';
   if (status==='processing') return 'Your ID and live camera capture are being checked.';

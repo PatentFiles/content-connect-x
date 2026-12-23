@@ -10,7 +10,7 @@ import {readFileSync} from 'node:fs';
 import sharp from 'sharp';
 import faceapi from '@vladmandic/face-api/dist/face-api.node-wasm.js';
 import {FaceRecognitionService} from '/app/engine/dist/services/faceRecognition.js';
-import {verifyHeadTurnLiveness} from '/app/shared/dist/index.js';
+// The old head-turn challenge is retired; no heuristic scan can attest PAD.
 import {extractMRZFromText} from '/app/engine/dist/services/mrz.js';
 import {ENGINE_REVISION,SCHEMA,validateCapture,nameKey,isoDate,imageMime,MAX_IMAGE} from './policy.mjs';
 const PROJECT_ORIGIN=process.env.SUPABASE_URL;
@@ -118,10 +118,10 @@ async function processJob(job){
  const authenticityPassed=a?.isAuthentic===true&&Number.isFinite(a.score)&&a.score>=0.80&&Array.isArray(a.flags)&&a.flags.every(x=>x==='MISSING_EXIF_JPEG');
  const embedding=front.face_embedding;
  let frameIdentity=true,faceDistance=Infinity;
- const detections=new Map(),frameChecks=[];
+ const frameChecks=[];
  let selfieReference=null;
  for(let i=0;i<frameBytes.length;i++){
-  const face=await liveFace(frameBytes[i]);detections.set(HASH(frameBytes[i]),face);
+  const face=await liveFace(frameBytes[i]);
   const d=distance(embedding,face?Array.from(face.embedding):null);
   if(i===0){faceDistance=d;selfieReference=face?Array.from(face.embedding):null;}
   // Document-to-selfie is checked separately. Temporal continuity must compare
@@ -131,16 +131,10 @@ async function processJob(job){
   frameChecks.push({phase:capture.frames[i].phase,face_present:!!face,confidence_passed:!!face&&face.confidence>=0.9,identity_passed:passed});
   if(!passed)frameIdentity=false;
  }
- let live=true;const turnChecks=[];
- const requiredChecks=['face_present_all_frames','head_turn_detected','correct_direction','return_to_center','temporal_plausibility','face_bbox_consistency'];
- for(let turn=0;turn<2;turn++){
-  const frames=capture.frames.slice(turn*3,turn*3+3).map(f=>({...f,phase:f.phase.replace('turn1_','turn_')}));
-  const verdict=await verifyHeadTurnLiveness({...capture,challenge_direction:capture.directions[turn],frames},{detectFaceLandmarksFromBuffer:async b=>detections.get(HASH(b))||null});
-  const failed_checks=requiredChecks.filter(k=>verdict.checks?.[k]?.passed!==true);
-  turnChecks.push({direction:capture.directions[turn],failed_checks});
-  if(verdict.passed!==true||failed_checks.length)live=false;
- }
- return {schema:SCHEMA,engine_revision:ENGINE_REVISION,session_id:job.id,evidence_hashes:hashes,model_manifest:modelManifest,
+ // A static face can match an ID without being a real, present person.
+ // The upstream passive JPEG heuristic does not meet validated PAD.
+ // Returning false prevents issuance of membership from scan imagery alone.
+ return {schema:SCHEMA,engine_revision:ENGINE_REVISION,capture_mode:'face_scan',session_id:job.id,evidence_hashes:hashes,model_manifest:modelManifest,
   check_details:{worker_revision:WORKER_REVISION,processing_ms:Math.round(performance.now()-began),
    low_confidence_fields:['legal_name','date_of_birth','expiry_date','document_number'].filter((_,i)=>!Number.isFinite(required[i])||required[i]<0.90||required[i]>1),
    barcode_decoded:job.document_type==='passport'?null:!!back?.ccx_decoded_pdf417,
@@ -150,9 +144,9 @@ async function processJob(job){
    visual_expiry_conflict:!!decodedBarcode&&!!rawExpiry&&usDocumentDate(rawExpiry)!==decodedBarcode.expiry_date,
    middle_initial_ocr_join_corrected:name!==visualName,
    authenticity_available:!!a,authenticity_score:Number.isFinite(a?.score)?a.score:null,authenticity_flag_count:Array.isArray(a?.flags)?a.flags.length:null,
-   frame_checks:frameChecks,turn_checks:turnChecks},
+   frame_checks:frameChecks,scan_checks:{six_frames:frameChecks.length===6,all_faces_detected:frameChecks.every(x=>x.face_present),same_face:frameIdentity,passive_pad_verified:false}},
   document:{type:job.document_type,country:job.issuing_country,name,dob,expiry,number,fields_confident:fieldsConfident,cross_checked:crossChecked,authenticity_passed:authenticityPassed},
-  face:{matched:front.face_confidence>=0.9&&faceDistance<=0.5,distance:Number.isFinite(faceDistance)?faceDistance:null,liveness_passed:live,frame_identity_passed:frameIdentity}};
+  face:{matched:front.face_confidence>=0.9&&faceDistance<=0.5,distance:Number.isFinite(faceDistance)?faceDistance:null,liveness_passed:false,pad_verified:false,liveness_method:'unvalidated',frame_identity_passed:frameIdentity}};
 }
 const respond=(res,status,body)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(body));};
 const server=http.createServer(async(req,res)=>{

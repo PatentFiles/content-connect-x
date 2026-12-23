@@ -1,8 +1,8 @@
 /** Diagnostics explain failures without returning OCR text, file URLs, document
  * numbers, face embeddings, free-form model messages, or other private fields. */
 const FIELDS=['legal_name','date_of_birth','expiry_date','document_number'];
-const PHASES=['turn1_start','turn1_peak','turn1_return','turn_start','turn_peak','turn_return'];
-const CHECKS=['face_present_all_frames','head_turn_detected','correct_direction','return_to_center','temporal_plausibility','face_bbox_consistency'];
+const PHASES=['scan_0','scan_1','scan_2','scan_3','scan_4','scan_5'];
+// Only allowlisted booleans. No OCR, embeddings or photographs in diagnostics.
 const list=(value,allowed,max)=>Array.isArray(value)?[...new Set(value.filter(item=>allowed.includes(item)))].slice(0,max):[];
 const boundedNumber=(value,max)=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=max?value:null;
 export function sanitizedCheckDetails(value){
@@ -21,6 +21,6 @@ export function sanitizedCheckDetails(value){
   authenticity_score:boundedNumber(value.authenticity_score,1),
   authenticity_flag_count:Number.isInteger(value.authenticity_flag_count)?boundedNumber(value.authenticity_flag_count,100):null,
   frame_checks:Array.isArray(value.frame_checks)?value.frame_checks.filter(v=>v&&PHASES.includes(v.phase)).slice(0,6).map(v=>({phase:v.phase,face_present:v.face_present===true,confidence_passed:v.confidence_passed===true,identity_passed:v.identity_passed===true})):[],
-  turn_checks:Array.isArray(value.turn_checks)?value.turn_checks.filter(v=>v&&['left','right'].includes(v.direction)).slice(0,2).map(v=>({direction:v.direction,failed_checks:list(v.failed_checks,CHECKS,6)})):[],
+  scan_checks:value.scan_checks&&typeof value.scan_checks==='object'&&!Array.isArray(value.scan_checks)?{six_frames:value.scan_checks.six_frames===true,all_faces_detected:value.scan_checks.all_faces_detected===true,same_face:value.scan_checks.same_face===true,passive_pad_verified:value.scan_checks.passive_pad_verified===true}:null,
  };
 }
