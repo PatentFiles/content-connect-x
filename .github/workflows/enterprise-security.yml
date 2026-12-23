@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
   group: enterprise-security-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: true
