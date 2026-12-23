@@ -12,7 +12,7 @@ test('OCR uncertainty offers retake and qualified review, never an identity alle
 test('face/liveness uncertainty is distinct from ID authenticity',()=>{
  const guide=identityRecoveryGuide('review_required','face_or_liveness_not_verified');
  assert.equal(guide.kind,'camera');
-  assert.doesNotMatch(guide.steps.join(' '),/turn your head|head-turn/i);
+  assert.match(guide.steps.join(' '),/do not need to turn your head/i);
  assert.match(guide.steps.join(' '),/face scan|selfie|camera/i);
 });
 test('linked evidence or engine mismatch cannot be bypassed',()=>{
