@@ -71,6 +71,10 @@ Deno.serve(async req=>{
   }
   if(body.action!=='create_checkout'||typeof body.plan_code!=='string')return out({error:'Invalid billing action'},400);
   if(!ready)return out({error:'CCBill recurring membership approval, hosted form and signed webhooks must be configured first'},503);
+  // Browser consent alone is not proof of assent; verify it before even minting
+  // a checkout URL and persist exact server-priced terms with the checkout nonce.
+  if(body.renewal_terms_accepted!==true||body.terms_version!=='ccx-renewal-2026-12-23')
+    return out({error:'Review and expressly accept the current subscription terms before checkout'},400);
   const days=body.period_days??30,expected=body.expected_amount_cents;
   if(![30,180,365].includes(days)||((days!==30||expected!==undefined)&&(!Number.isSafeInteger(expected)||expected<300||expected>1000000)))return out({error:'Select a valid membership term and reviewed price'},400);
   if(days!==30&&(!provider.data?.membership_prepaid_max_cents||expected>provider.data.membership_prepaid_max_cents))return out({error:'Prepaid checkout awaits merchant approval for this price'},503);
@@ -79,7 +83,14 @@ Deno.serve(async req=>{
    await db.rpc('ccx_start_membership_checkout_term',{...args,p_days:days,p_expected_cents:expected});
   if(error)return out({error:error.message||'Checkout cannot be started'},409);
   if(attempt.period_days!==days||(expected!==undefined&&attempt.amount_cents!==expected))return out({error:'Membership price or term changed; review again'},409);
-  const checkout=(days===30?recurringCheckout:prepaidCheckout)({...cfg,cents:attempt.amount_cents,nonce:attempt.checkout_nonce,days:attempt.period_days});
+  const {error:acceptanceError}=await db.from('ccx_membership_checkout_acceptances').insert({
+    checkout_nonce:attempt.checkout_nonce,user_id:uid,plan_code:body.plan_code,
+    amount_cents:attempt.amount_cents,currency:'USD',period_days:attempt.period_days,
+    billing_mode:attempt.period_days===30?'recurring':'prepaid',
+    terms_version:body.terms_version
+   });
+   if(acceptanceError)return out({error:'Subscription consent could not be preserved. No checkout URL was issued.'},503);
+   const checkout=(days===30?recurringCheckout:prepaidCheckout)({...cfg,cents:attempt.amount_cents,nonce:attempt.checkout_nonce,days:attempt.period_days});
   return out({checkout_url:checkout,amount_cents:attempt.amount_cents,currency:'USD',period_days:attempt.period_days,
    expires_at:attempt.expires_at,note:'A return redirect never activates membership; a verified payment callback is required.'},201);
  }catch{return out({error:'Billing is temporarily unavailable. No membership changes were applied.'},503);}
