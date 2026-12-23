@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,statSync} from 'node:fs';
 import {join} from 'node:path';
-const root=new URL('../',import.meta.url).pathname;
+import {fileURLToPath} from 'node:url';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const walk=dir=>readdirSync(dir).flatMap(file=>{
  const path=join(dir,file);
  return statSync(path).isDirectory()?walk(path):[path];
 });
 test('no third-party font fetch or replay instrumentation in shipped sources',()=>{
- const paths=[...walk(new URL('../src/',import.meta.url).pathname),new URL('../index.html',import.meta.url).pathname];
+ const paths=[...walk(fileURLToPath(new URL('../src/',import.meta.url))),fileURLToPath(new URL('../index.html',import.meta.url))];
  for(const p of paths){
   if(!/\.(?:css|jsx|js|mjs|tsx|ts|html)$/.test(p))continue;
   const source=readFileSync(p,'utf8');
