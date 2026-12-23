@@ -35,7 +35,7 @@ test('underage message explains restriction and review',()=>assert.match(publicM
 
 function harness({user={id:userId,email_confirmed_at:'2026-11-01'},adminRole=false,enabled=true,reportOverride,sessionOverride,admitted=false,assuranceLevel='aal1'}={}){
  const {session,report}=fixture();Object.assign(session,sessionOverride||{});
- const calls=[];const rows={account_security:[{user_id:userId,admin:adminRole,banned:false,suspended:false}],ccx_idv_config:[{singleton:true,enabled,notice_text:'Synthetic notice for offline tests only.',notice_version:'fixture',supported_countries:['US'],worker_origin:'https://ccx-test.up.railway.app'}],ccx_idv_sessions:[session],ccx_idv_accounts:[],member_profiles:[{id:userId,real_name:'Jane Anne Doe'}],ccx_idv_review_cases:session.review_requested_at?[{session_id:sessionId,status:'queued',disposition:null}]:[],member_admissions:admitted?[{id:'fixture',user_id:userId}]:[]};
+ const calls=[];const rows={account_security:[{user_id:userId,admin:adminRole,banned:false,suspended:false}],ccx_idv_config:[{singleton:true,enabled,notice_text:'Synthetic notice for offline tests only.',notice_version:'fixture',supported_countries:['US'],worker_origin:'https://ccx-test.up.railway.app'}],ccx_idv_sessions:[session],ccx_idv_accounts:[],ccx_signup_birth_declarations:[{user_id:userId,date_of_birth:'1990-05-20'}],member_profiles:[{id:userId,real_name:'Jane Anne Doe'}],ccx_idv_review_cases:session.review_requested_at?[{session_id:sessionId,status:'queued',disposition:null}]:[],member_admissions:admitted?[{id:'fixture',user_id:userId}]:[]};
  const db={from(table){const filters=[];let mode='select',record;const q={select(){return q;},eq(k,v){filters.push(r=>r[k]===v);return q;},order(){return q;},limit(){return q;},single(){return q;},maybeSingle(){return q;},insert(v){mode='insert';record=v;return q;},then(resolve){calls.push({table,mode,record});const selected=(rows[table]||[]).filter(r=>filters.every(f=>f(r)));return Promise.resolve({data:mode==='insert'?null:selected[0]||null,error:null}).then(resolve);}};return q;},
  rpc(name,args){calls.push({rpc:name,args});if(name==='ccx_idv_maintenance_authorized')return Promise.resolve({data:false,error:null});if(name==='ccx_idv_transition'){
   if(args.p_action==='begin')return Promise.resolve({data:{...session,status:'processing'},error:null});
@@ -70,6 +70,16 @@ test('browser cannot post an approval action',async()=>{const h=harness();assert
 test('non-owner cannot submit another session',async()=>{const h=harness({sessionOverride:{user_id:'33333333-3333-4333-8333-333333333333'}});assert.equal((await h.invoke({action:'submit',session_id:sessionId})).status,404);});
 test('disabled integration rejects evidence submission',async()=>{const h=harness({enabled:false});assert.equal((await h.invoke({action:'submit',session_id:sessionId})).status,503);});
 test('trusted worker is called and only its result reaches finalization',async()=>{const h=harness();const r=await h.invoke({action:'submit',session_id:sessionId,dob:'2015-01-01',legal_name:'Attacker Value'});assert.equal(r.status,200);const c=h.calls.find(c=>c.args?.p_action==='finish');assert.equal(c.args.p_data.dob,'1990-05-20');assert.equal(c.args.p_data.extracted_name,'Jane Anne Doe');});
+test('verified ID birth date must equal immutable signup declaration before admission',async()=>{
+ const {report}=fixture();
+ report.document.dob='1992-05-20';
+ const h=harness({reportOverride:report});
+ await h.invoke({action:'submit',session_id:sessionId});
+ const finish=h.calls.find(c=>c.args?.p_action==='finish');
+ assert.equal(finish.args.p_data.checks_passed,false);
+ assert.equal(finish.args.p_data.reason,'signup_dob_mismatch');
+ assert.equal(finish.args.p_data.dob,undefined);
+});
 test('browser-provided passed flag cannot compensate for missing worker checks',async()=>{const h=harness({reportOverride:{schema:SCHEMA}});await h.invoke({action:'submit',session_id:sessionId,checks_passed:true});assert.equal(h.calls.find(c=>c.args?.p_action==='finish').args.p_data.checks_passed,false);});
 test('status responses never include DOB, document paths or job capabilities',async()=>{const h=harness({sessionOverride:{dob:'1990-05-20',job_hash:'SECRET',document_fingerprint:'PRIVATE'}});const r=await h.invoke({action:'status'});const text=await r.text();for(const forbidden of ['1990-05-20','SECRET','PRIVATE',`${userId}/${sessionId}/`])assert.equal(text.includes(forbidden),false);assert.equal(r.headers.get('Cache-Control'),'no-store');});
 test('non-admin cannot read the review queue',async()=>{const h=harness();assert.equal((await h.invoke({action:'admin_list'})).status,403);});

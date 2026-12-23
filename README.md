@@ -1,5 +1,7 @@
 # Content Connect X / Host Connect — Developer ReadMe
 
+> **Compliance review (December 23, 2026):** [Age declaration, verified ID matching, subscription consent and remaining legal/privacy launch requirements](docs/LEGAL_PRIVACY_PRELAUNCH_2026-12-23.md). These controls require database migrations, integration testing and legal/operator review before deployment.
+
 **Canonical operational reference · updated November 21, 2026**  
 **Source of truth:** deployed server configuration and schema, current GitHub `main`, and verified release checks. Do not mistake a code module, enabled UI flag, mocked integration, or archived design for a production capability.
 

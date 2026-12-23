@@ -36,6 +36,14 @@ export function createHandler({admin,authenticate,assurance=async()=>null,fetchI
  const run=async(query)=>{const {data,error}=await query;if(error){const message=Object.keys(errors).find(k=>String(error.message).includes(k));throw new RequestError(message?errors[message]:'The verification operation could not be completed.',message?409:500);}return data;};
  const transition=(user,id,action,data={})=>run(admin.rpc('ccx_idv_transition',{p_user:user,p_session:id,p_action:action,p_data:data}));
  const getSession=(id,user)=>run(admin.from('ccx_idv_sessions').select('*').eq('id',identifier(id)).eq('user_id',user).maybeSingle());
+ const declaredBirthDate=async user=>{
+  // Signup DOB is captured by an auth.users insert trigger and cannot be edited
+  // through mutable Supabase Auth user_metadata or profile fields.
+  const row=await run(admin.from('ccx_signup_birth_declarations')
+   .select('date_of_birth').eq('user_id',user).maybeSingle());
+  if(!row?.date_of_birth)throw new RequestError('A registered date of birth is required before identity verification. Please contact support to complete an existing account.',409);
+  return String(row.date_of_birth);
+ };
  const log=(session,actor,action,reason)=>run(admin.from('ccx_idv_events').insert({session_id:session,actor_id:actor,action,reason}));
  return async req=>{
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
@@ -140,6 +148,7 @@ export function createHandler({admin,authenticate,assurance=async()=>null,fetchI
     if(nameKey(registered.real_name)!==nameKey(suppliedName))
       return reply({error:'Your verification name must match the legal name registered on your account. A stage name is separate. Contact support to correct your account identity.'},409);
     if(!TYPES.includes(body.document_type))throw new RequestError('Choose a supported document type.');
+     await declaredBirthDate(user.id); // Missing immutable signup declaration must fail closed.
     const s=await transition(user.id,crypto.randomUUID(),'start',{legal_name:suppliedName,document_type:body.document_type,
      issuing_country:body.issuing_country,consent_version:body.notice_version,consent_hash:await digest(new TextEncoder().encode(cfg.notice_text||''))});
     return reply({session:publicSession(s)});
@@ -200,7 +209,12 @@ export function createHandler({admin,authenticate,assurance=async()=>null,fetchI
     const result=await fetchImpl(`${origin}/process`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:id,token}),redirect:'error',signal:AbortSignal.timeout(110000)});
     if(!result.ok)throw new Error('WORKER_UNAVAILABLE');
     const reportBytes=await boundedBody(result.body,512*1024),report=JSON.parse(new TextDecoder().decode(reportBytes));
-    const decision=decide(report,frozen,clock().toISOString().slice(0,10));
+    let decision=decide(report,frozen,clock().toISOString().slice(0,10));
+     // Compare the server-extracted ID DOB against the original, immutable
+     // signup declaration. Mismatch is review_required, never automatic fraud.
+     const declaredDob=await declaredBirthDate(user.id);
+     if(['approved','name_mismatch'].includes(decision.status)&&decision.dob!==declaredDob)
+       decision={status:'review_required',reason:'signup_dob_mismatch'};
     const passed=['approved','name_mismatch','age_restricted'].includes(decision.status);
     const completed=await transition(user.id,id,'finish',{job_hash:jobHash,report_hash:await digest(reportBytes),checks_passed:passed,reason:decision.reason,
      ...(passed?{extracted_name:decision.legal_name,dob:decision.dob,document_expiry:report.document.expiry,document_number:report.document.number,model_manifest:report.model_manifest||{}}:{})});

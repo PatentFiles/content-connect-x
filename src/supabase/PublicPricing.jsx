@@ -6,7 +6,7 @@ import {supabase} from '@/api/supabaseClient';
 import {membershipCall} from './membershipBillingApi';
 import {PROFESSIONAL_ROLES,ROLE_BENEFITS,FREE_BENEFITS,DEFAULT_PREMIUM_PLANS,MEMBERSHIP_TERMS,membershipTermPrice} from './membershipCatalog.mjs';
 
-function Card({eyebrow,title,price,features,subtitle,highlight=false,action,href='/signup',disabled=false,onClick=null}){
+function Card({eyebrow,title,price,features,subtitle,highlight=false,action,href='/signup',disabled=false,onClick=null,footer=null}){
  return <article className={'flex h-full flex-col rounded-2xl border p-5 sm:p-7 '+
  (highlight?'border-[var(--cc-border)] bg-[var(--cc-surface-subtle)] shadow-sm':'border-[var(--cc-border)] bg-[var(--cc-surface-subtle)]')}>
   <p className="text-xs font-bold uppercase tracking-[.15em] text-[var(--cc-link)]">{eyebrow}</p>
@@ -18,6 +18,7 @@ function Card({eyebrow,title,price,features,subtitle,highlight=false,action,href
     <Check size={18} className="mt-1 shrink-0 text-[var(--cc-link)]"/><span>{feature}</span>
    </li>)}
   </ul>
+  {footer}
   {onClick&&!disabled?<button type="button" onClick={onClick} className="ccx-primary mt-7 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-[var(--cc-text-primary)]">{action}<ArrowRight size={17}/></button>:disabled?<p className="mt-7 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] px-4 py-3 text-center text-sm font-semibold text-[var(--cc-text-secondary)]">{action}</p>:
    <a href={href||'/signup'} className="ccx-primary mt-7 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-[var(--cc-text-primary)]">{action}<ArrowRight size={17}/></a>}
  </article>;
@@ -28,6 +29,7 @@ export default function PublicPricing({signedIn=false,onNavigate=(destination)=>
  const [agentPlan,setAgentPlan]=useState('agent_10');
  const [termId,setTermId]=useState('monthly');
  const [billing,setBilling]=useState(null),[billingError,setBillingError]=useState(''),[paying,setPaying]=useState(false);
+ const [acceptedOfferKey,setAcceptedOfferKey]=useState('');
  const [confirmCancellation,setConfirmCancellation]=useState(false),[cancelling,setCancelling]=useState(false),[cancelNotice,setCancelNotice]=useState('');
  useEffect(()=>{
   if(!signedIn)return;
@@ -41,7 +43,8 @@ export default function PublicPricing({signedIn=false,onNavigate=(destination)=>
   if(!selected||paying)return;setPaying(true);setBillingError('');
   try{
    if(!offer||!termReady)throw Error('This billing term is not available yet.');
-   const data=await membershipCall('create_checkout',{plan_code:selected.plan_code,period_days:offer.days,expected_amount_cents:offer.total_cents});
+   if(acceptedOfferKey!==offerKey)throw Error('Review and expressly accept the current subscription terms.');
+   const data=await membershipCall('create_checkout',{plan_code:selected.plan_code,period_days:offer.days,expected_amount_cents:offer.total_cents,renewal_terms_accepted:true,terms_version:'ccx-renewal-2026-12-23'});
    if(data.amount_cents!==offer.total_cents||data.period_days!==offer.days)throw Error('This plan price was updated. Refresh the page and review the current price before paying.');
    const target=new URL(data.checkout_url);
    if(target.origin!=='https://api.ccbill.com'||!target.pathname.startsWith('/wap-frontflex/flexforms/'))throw Error('Invalid hosted checkout URL');
@@ -74,6 +77,8 @@ export default function PublicPricing({signedIn=false,onNavigate=(destination)=>
  const matching=plans.filter(p=>p.role_type===role);
  const selected=matching.find(p=>p.plan_code===agentPlan)||matching[0];
  const offer=selected?membershipTermPrice(selected.monthly_cents,termId):null;
+ const offerKey=selected&&offer?`${selected.plan_code}:${offer.days}:${offer.total_cents}`:'';
+ const accepted=Boolean(offerKey&&acceptedOfferKey===offerKey);
  const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
  const price=offer?money(offer.total_cents):'Not available';
  const termReady=Boolean(offer&&billing?.ready&&(offer.days===30||(billing.prepaid_max_cents||0)>=offer.total_cents));
@@ -126,7 +131,15 @@ export default function PublicPricing({signedIn=false,onNavigate=(destination)=>
    <Card highlight eyebrow="Expanded access" title={role==='studio'?'Studio Membership':'Professional Membership'}
     price={offer?<>{price}<span className="ml-1 text-base font-medium text-[var(--cc-text-secondary)]">{offer.days===30?'per month':offer.days===180?'for 6 months':'per year'}</span></>:price}
     subtitle={offer?<>{role==='agent'&&<span className="block">{selected.label}</span>}{offer.days===30?'Monthly membership. Cancel future renewals at any time.':<><span className="block font-semibold text-green-700">Save {money(offer.savings_cents)} compared with monthly billing.</span><span className="block">Equivalent to about {money(offer.monthly_equivalent_cents)} per month · {money(offer.total_cents)} paid upfront.</span><span className="block">No automatic renewal.</span></>}</>:'Premium pricing is not available for this role.'}
-    features={premium.items} disabled={!selected||paying||(signedIn&&(!termReady||currentlyPaid))} href="/signup" onClick={signedIn?checkout:null} action={!signedIn?'Create an account to subscribe':currentlyPaid?'Your membership is active':!selected?'Premium plan not yet configured for this role':paying?'Opening secure checkout…':termReady?'Continue to secure CCBill checkout':offer?.days!==30&&billing?.ready?'Prepaid checkout awaits merchant approval':'Membership checkout opens after approved billing is connected'}/>
+    footer={offer?<div className="mt-5 space-y-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-3 text-sm leading-6" aria-label="Checkout and renewal terms">
+      <p>{offer.days===30?`Today's charge: ${price} USD. Your membership automatically renews at ${price} USD every 30 days until cancelled. Cancel before your next renewal through your account's subscription settings. Applicable taxes or processor charges are shown at checkout.`:
+      `One payment of ${price} USD for ${offer.days} days of access. No automatic renewal. Access ends at the paid-through date. Applicable taxes or processor charges are shown at checkout.`}</p>
+      {signedIn&&!currentlyPaid&&termReady&&<label className="flex items-start gap-2 font-medium">
+        <input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={accepted} onChange={e=>setAcceptedOfferKey(e.target.checked?offerKey:'')}/>
+        <span>I expressly authorize the displayed {offer.days===30?'recurring charges and cancellation terms':'one-time charge and nonrenewing term'}.</span>
+      </label>}
+    </div>:null}
+    features={premium.items} disabled={!selected||paying||(signedIn&&(!termReady||currentlyPaid||!accepted))} href="/signup" onClick={signedIn?checkout:null} action={!signedIn?'Create an account to subscribe':currentlyPaid?'Your membership is active':!selected?'Premium plan not yet configured for this role':paying?'Opening secure checkout…':termReady?'Continue to secure CCBill checkout':offer?.days!==30&&billing?.ready?'Prepaid checkout awaits merchant approval':'Membership checkout opens after approved billing is connected'}/>
   </section>
   <p className="mx-auto mt-4 max-w-5xl text-center text-xs leading-6 text-[var(--cc-text-secondary)]">
    Monthly memberships renew on CCBill’s 30-day billing cycle. Six-month and annual memberships are single prepaid terms of 180 and 365 days respectively, with no automatic renewal. Cancellation stops future monthly renewals and preserves paid access. No prorated refunds are provided, except where required by applicable law.
