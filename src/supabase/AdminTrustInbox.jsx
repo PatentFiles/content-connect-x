@@ -1,3 +1,4 @@
+import MarketingComplianceAdmin from './MarketingComplianceAdmin';
 /** Restricted support, affiliate, safety and legal-request inbox.
  * All requests share one audited case queue. Membership in "admin" alone is
  * insufficient to read private payloads; the RPCs additionally require AAL2.
@@ -228,5 +229,6 @@ export default function AdminTrustInbox({initialCaseId='',onNavigate=(destinatio
     </>}
    </section>
   </div>
+  <MarketingComplianceAdmin/>
  </section>;
 }
