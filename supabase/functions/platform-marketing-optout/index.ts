@@ -10,6 +10,12 @@ Deno.serve(async(req:Request)=>{
  const token=new URL(req.url).searchParams.get('token');
  if(!token||!/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(token))
   return html('This unsubscribe link is invalid. Contact the sender for assistance.',400);
+ // GET is a confirmation screen, never an opt-out action: mailbox security
+ // scanners follow GET links automatically. RFC 8058 one-click is POST.
+ if(req.method==='GET'){
+  const safe=token.replaceAll('&','&amp;').replaceAll('<','&lt;');
+  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Unsubscribe</title><body style="max-width:600px;margin:4rem auto;font:16px system-ui,sans-serif"><h1>Unsubscribe from marketing</h1><form method="post" action="?token='+encodeURIComponent(safe)+'"><button style="padding:12px 20px">Confirm unsubscribe</button></form></body></html>',{headers:{...cors,'Content-Type':'text/html; charset=utf-8'}});
+ }
  const url=Deno.env.get('SUPABASE_URL'),role=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
  if(!url||!role)return html('Email preferences are temporarily unavailable.',503);
  const db=createClient(url,role,{auth:{persistSession:false,autoRefreshToken:false}});
