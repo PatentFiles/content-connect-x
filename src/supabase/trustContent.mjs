@@ -2,11 +2,19 @@
  * Do not copy competitors' claims about staffing, partnerships, scanning or certification.
  */
 export const TRUST_LINKS=Object.freeze([
- ['privacy','Privacy notice'],['support','Support'],['terms','Terms and conditions'],['cookies','Cookie preferences'],
+ ['copyright','Copyright and DMCA'],['privacy','Privacy notice'],['support','Support'],['terms','Terms and conditions'],['cookies','Cookie preferences'],
  ['content-removal','Content removal'],['anti-trafficking','Anti-trafficking statement'],['accessibility','Accessibility'],
  ['affiliates','Affiliates and advertising'],['billing','Billing and cancellations'],['law-enforcement','Law enforcement'],['availability','Country availability']
 ]);
 export const TRUST_PAGES=Object.freeze({
+ copyright:{title:'Copyright and DMCA',intro:'Copyright owners and authorized representatives may submit notices. This page does not assert that a designated agent has been registered.',sections:[
+ ['Takedown notice','Identify the copyrighted work and the exact material or URL at issue. Include your name, mailing address, telephone, email, signature, good-faith statement that the use is unauthorized, and a statement of accuracy and authority under penalty of perjury. Do not attach sensitive or unlawful imagery.'],
+ ['Counter-notice','Identify the removed material and its former location. Include your signature, name, address, telephone, a statement under penalty of perjury that removal resulted from mistake or misidentification, consent to the applicable US federal district court jurisdiction and acceptance of service from the original claimant or agent.'],
+ ['Review and restoration','Authorized staff must evaluate notices, act expeditiously when required, notify affected users and review valid counter-notices. Where section 512 applies, restoration ordinarily occurs after 10 to 14 business days following receipt of a valid counter-notice unless the claimant provides notice of a qualifying court action. Other lawful safety restrictions may independently apply.'],
+ ['Repeat infringement','The operator must adopt, communicate and reasonably implement a repeat-infringer termination policy in appropriate circumstances and accommodate applicable standard technical measures. Staff must distinguish allegations from substantiated findings.'],
+ ['Designated agent','The operator must publish the registered agent name, address, phone and email before relying on the applicable safe harbor. The Copyright Office directory is available at copyright.gov/dmca-directory/.']
+ ]},
+
  privacy:{title:'Privacy notice',intro:'Understand how professional profiles, private records and optional services are separated.',sections:[
  ['Information and purpose','Account and contact information support registration and account security. Professional profile information supports member discovery. Collaboration, contract and consent records support the workflows you choose. Verification and testing records require separate restricted handling and must not become public profile content.'],
  ['Sensitive information','Health records, identity evidence, legal names, private messages and sensitive personal characteristics are not advertising inputs. A professional profile is not permission to disclose all records about its owner. Access follows the applicable account, record and sharing permissions.'],

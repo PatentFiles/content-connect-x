@@ -18,6 +18,8 @@ let browser,socket;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 try{
  let up=false;
+ // Loopback-only synthetic Vite health check; no user data or credentials.
+ // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
  for(let i=0;i<100;i++){if(server.exitCode!==null)throw Error('Vite exited');try{if((await fetch(origin,{redirect:'error'})).ok){up=true;break;}}catch{} await pause(200);}
  assert.ok(up,'Map fixture server unavailable');
  browser=spawn(chrome,['--headless','--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+path.join(temp,'chrome'),'about:blank'],{stdio:['ignore','ignore','pipe']});

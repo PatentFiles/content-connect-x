@@ -1,3 +1,4 @@
+import MarketingComplianceAdmin from './MarketingComplianceAdmin';
 /** Restricted support, affiliate, safety and legal-request inbox.
  * All requests share one audited case queue. Membership in "admin" alone is
  * insufficient to read private payloads; the RPCs additionally require AAL2.
@@ -19,6 +20,8 @@ export default function AdminTrustInbox({initialCaseId='',onNavigate=(destinatio
  const [cases,setCases]=useState([]),[viewer,setViewer]=useState(null),[selected,setSelected]=useState(null),[thread,setThread]=useState([]);
  const [filter,setFilter]=useState('open'),[status,setStatus]=useState('reviewing'),[note,setNote]=useState(''),[reply,setReply]=useState('');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [copyrightAction,setCopyrightAction]=useState('takedown'),[copyrightMediaId,setCopyrightMediaId]=useState(''),[copyrightNote,setCopyrightNote]=useState('');
+ const [copyrightStatus,setCopyrightStatus]=useState(null);
  const [queueBusy,setQueueBusy]=useState(false),[hasMore,setHasMore]=useState(false),[nextCursor,setNextCursor]=useState(null);
  const [counts,setCounts]=useState({unresolved:0,mine:0,urgent:0});
  const generation=useRef(0),replyToken=useRef(null),activeId=useRef(''),openedInitial=useRef('');
@@ -48,6 +51,11 @@ export default function AdminTrustInbox({initialCaseId='',onNavigate=(destinatio
     call('ccx_trust_staff_thread',{p_id:id})
    ]);
    activeId.current=id;setSelected(caseData);setThread(threadData.items||[]);
+   setCopyrightAction('takedown');setCopyrightMediaId('');setCopyrightNote('');
+   if(caseData.kind==='copyright'){
+     try{setCopyrightStatus(await call('ccx_copyright_case_status',{p_case:id}));}
+     catch{setCopyrightStatus(null);}
+   }else setCopyrightStatus(null);
    setStatus(caseData.status==='resolved'?'resolved':caseData.status==='action_required'?'action_required':'reviewing');
    setNote('');
   }catch(e){setError(e.message);}finally{setBusy(false);}
@@ -94,6 +102,25 @@ export default function AdminTrustInbox({initialCaseId='',onNavigate=(destinatio
    setThread(messages.items||[]);
    setNotice('Your response is saved. The reporter can read it securely using their receipt reference and access code.');
   }catch(e){setError(e.message);}finally{setBusy(false);}
+ };
+ const copyrightSubmit=async event=>{
+   event.preventDefault();
+   if(!selected||selected.kind!=='copyright'||selected.assigned_reviewer_id!==viewer)return;
+   if(['takedown','confirm_strike','court_action'].includes(copyrightAction)
+     &&!window.confirm('Confirm this documented copyright enforcement action? This action can restrict content or accounts.'))return;
+   setBusy(true);setError('');setNotice('');
+   try{
+     const result=await call('ccx_copyright_case_action',{
+       p_case:selected.id,p_action:copyrightAction,
+       p_media:copyrightMediaId.trim()||null,p_note:copyrightNote.trim()
+     });
+     const updated=await call('ccx_copyright_case_status',{p_case:selected.id});
+     setCopyrightStatus(updated);setCopyrightNote('');
+     setNotice('Copyright enforcement action recorded. '+(result?.status||result?.action||'')+
+       '. Notify the affected uploader or claimant using the approved legal workflow; saving this action does not itself send an email.');
+     await load();
+   }catch(e){setError(e.message);}
+   finally{setBusy(false);}
  };
  const visible=cases;
  const unresolved=counts.unresolved;
@@ -149,6 +176,35 @@ export default function AdminTrustInbox({initialCaseId='',onNavigate=(destinatio
       <p className="text-xs font-semibold capitalize">{label(field)}</p><p className="whitespace-pre-wrap break-words text-sm">{String(value)}</p>
      </div>)}
     </div>
+    {selected.kind==='copyright'&&<section className="space-y-3 rounded-xl border border-[var(--cc-border)] p-3" aria-label="Copyright enforcement and counter-notice actions">
+      <h4 className="font-semibold">Copyright enforcement</h4>
+      <p className="text-xs text-[var(--cc-text-secondary)]">For the assigned MFA-authenticated reviewer only. Assess notice validity and the precise asset before any takedown. No public report triggers removal automatically.</p>
+      {copyrightStatus?.hold&&<p className="text-xs" role="status">Media: {copyrightStatus.hold.media_id} · Hold: {copyrightStatus.hold.state} · Counter notice: {copyrightStatus.hold.counter_received_at?'recorded':'not recorded'} · Eligible restoration: {copyrightStatus.hold.eligible_restore_at?fmt(copyrightStatus.hold.eligible_restore_at):'not scheduled'} · Confirmed strikes: {copyrightStatus.strikes??0}</p>}
+      <form className="space-y-3" onSubmit={copyrightSubmit}>
+        <label className="block text-sm">Action
+          <select className={field} value={copyrightAction} onChange={e=>setCopyrightAction(e.target.value)} disabled={busy||selected.assigned_reviewer_id!==viewer}>
+            <option value="takedown">Disable access to identified media</option>
+            <option value="counter_verified">Record verified counter-notice</option>
+            <option value="claimant_notified">Confirm claimant was notified</option>
+            <option value="court_action">Record court action (block restoration)</option>
+            <option value="restore">Restore after legally required waiting period</option>
+            <option value="confirm_strike">Confirm repeat-infringer strike</option>
+            <option value="reverse_strike">Reverse confirmed strike on appeal</option>
+            <option value="dismiss">Dismiss case with no active hold</option>
+          </select>
+        </label>
+        <label className="block text-sm">Exact media UUID {copyrightAction==='takedown'?'(required)':'(optional)'}
+          <input className={field} value={copyrightMediaId} onChange={e=>setCopyrightMediaId(e.target.value)} placeholder="UUID of affected upload" required={copyrightAction==='takedown'} disabled={busy||selected.assigned_reviewer_id!==viewer}/>
+        </label>
+        <label className="block text-sm">Verified facts and procedural record
+          <textarea className={field} value={copyrightNote} onChange={e=>setCopyrightNote(e.target.value)} required minLength={20} maxLength={2000} rows={4}
+            placeholder="Record notice validity, rights review, notification details, court-action evidence, and reasoning as applicable."
+            disabled={busy||selected.assigned_reviewer_id!==viewer}/>
+        </label>
+        <button type="submit" className={btn} disabled={busy||selected.assigned_reviewer_id!==viewer||copyrightNote.trim().length<20}>Record copyright action</button>
+      </form>
+      <p className="text-xs text-[var(--cc-text-secondary)]">A counter-notice needs independent validation and claimant notice. Restoration requires an elapsed waiting period and absence of qualifying court action. Any account restriction must have an appeal path.</p>
+    </section>}
     <div className="space-y-2"><h4 className="font-semibold">Private conversation</h4>
      {!thread.length&&<p className="text-sm text-[var(--cc-text-secondary)]">No follow-ups yet.</p>}
      <div className="max-h-72 space-y-2 overflow-y-auto" aria-live="polite">{thread.map(item=><article className="rounded-xl border border-[var(--cc-border)] p-3" key={item.id}>
@@ -173,5 +229,6 @@ export default function AdminTrustInbox({initialCaseId='',onNavigate=(destinatio
     </>}
    </section>
   </div>
+  <MarketingComplianceAdmin/>
  </section>;
 }

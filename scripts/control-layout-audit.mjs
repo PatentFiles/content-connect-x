@@ -108,7 +108,7 @@ export async function createInteractiveShellFixture(template){
  const user={id:'00000000-0000-4000-8000-000000000001'},profile={role_type:'creator',display_name:'Control layout preview'};
  window.__uiErrors=[];window.addEventListener('error',e=>window.__uiErrors.push(e.message));
  createRoot(document.getElementById('fixture-root')).render(React.createElement(Shell,{user,profile,isAdmin:true,approved:true,tab:'collaborations',featureFlags:flags,onNavigate:()=>{},onSignOut:()=>{}},React.createElement(Workspace,{user,flags,paid:true,initialSection:'collaborations'})));`;
- const bundle=await build({stdin:{contents:code,resolveDir:process.cwd(),sourcefile:'control-shell-fixture.jsx',loader:'jsx'},bundle:true,write:false,platform:'browser',format:'iife',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'isolated-control-fixture',setup(plugin){plugin.onResolve({filter:/api\/supabaseClient/},()=>({path:'supabase-fixture',namespace:'fixture'}));plugin.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:mock,loader:'js'}));}}]});
+ const bundle=await build({stdin:{contents:code,resolveDir:process.cwd(),sourcefile:'control-shell-fixture.jsx',loader:'jsx'},bundle:true,write:false,platform:'browser',format:'iife',loader:{'.css':'empty'},define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'isolated-control-fixture',setup(plugin){plugin.onResolve({filter:/api\/supabaseClient/},()=>({path:'supabase-fixture',namespace:'fixture'}));plugin.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:mock,loader:'js'}));}}]});
  const script=bundle.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
  return template.replace(/<body>[\s\S]*<\/body>/,()=>'<body><div id="fixture-root"></div><script>'+script+'</script></body>');
 }

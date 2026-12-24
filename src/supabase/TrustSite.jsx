@@ -68,11 +68,37 @@ function RequestForm({initialKind,config,configError,originSlug=''}){
   }catch(e){setError(e.message);}finally{lock.current=false;setBusy(false);}
  };
  if(receipt)return <><section className="ccx-trust-card" role="status"><h2>Request recorded</h2><p>Keep this reference: <strong className="ccx-trust-reference">{receipt.reference}</strong></p><p>Your private access code: <code className="ccx-trust-reference break-all">{receipt.accessCode}</code></p><p>Save both separately before leaving. The private code is not emailed or saved to this browser. This confirms receipt, not removal, a finding of wrongdoing, or notification delivery.</p></section><TrustReporterStatus initialReference={receipt.reference} initialAccessCode={receipt.accessCode}/></>;
- const law=fields.kind==='law_enforcement',ncii=fields.kind==='ncii';
+ const law=fields.kind==='law_enforcement',ncii=fields.kind==='ncii',copyright=fields.kind==='copyright';
+ const formalCopyright=copyright&&['takedown','counter_notice'].includes(fields.scope);
  return <form className="ccx-trust-card ccx-request-form" onSubmit={submit}><h2>Submit a confidential request</h2><p>No account or payment is required. Provide only necessary facts. Do not upload, download or copy suspected illegal imagery. Do not include passwords, payment-card numbers, ID images or medical documents.</p>
   <fieldset disabled={busy}><label>Request category<select value={fields.kind} onChange={e=>change('kind',e.target.value)}>{kinds.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-  <div className="ccx-trust-two"><label>Your name (optional)<input value={fields.name} maxLength={120} onChange={e=>change('name',e.target.value)} autoComplete="name"/></label><label>{law?'Official contact email':ncii?'Contact email':'Contact email (optional)'}<input type="email" required={law||ncii} value={fields.email} maxLength={254} onChange={e=>change('email',e.target.value)} autoComplete="email"/></label></div>
-  <label>Content URL or relevant profile / case reference<input value={fields.locator} required={ncii} minLength={ncii?3:undefined} maxLength={3000} onChange={e=>change('locator',e.target.value)}/></label>
+  <div className="ccx-trust-two"><label>Your name (optional)<input value={fields.name} maxLength={120} onChange={e=>change('name',e.target.value)} autoComplete="name"/></label><label>{law?'Official contact email':ncii||copyright?'Contact email':'Contact email (optional)'}<input type="email" required={law||ncii||copyright} value={fields.email} maxLength={254} onChange={e=>change('email',e.target.value)} autoComplete="email"/></label></div>
+  <label>Content URL or relevant profile / case reference<input value={fields.locator} required={ncii||copyright} minLength={ncii||copyright?3:undefined} maxLength={3000} onChange={e=>change('locator',e.target.value)}/></label>
+  {copyright&&<section className="space-y-3" aria-label="Copyright notice details">
+    <p className="ccx-trust-small">Copyright reports are reviewed by staff; submission does not automatically remove or restore content. Review the <a href="/trust/copyright">DMCA requirements</a>.</p>
+    <label>Notice type<select value={fields.scope} onChange={e=>change('scope',e.target.value)} required>
+      <option value="">Choose a notice type</option>
+      <option value="takedown">Copyright owner takedown notice</option>
+      <option value="counter_notice">Uploader counter-notification</option>
+      <option value="general_concern">General copyright concern or incomplete notice</option>
+    </select></label>
+    {formalCopyright&&<>
+      <label>{fields.scope==='takedown'?'Copyrighted work identification':'Original removed material or case reference'}
+        <input required minLength={3} maxLength={254} value={fields.case_reference} onChange={e=>change('case_reference',e.target.value)}/>
+      </label>
+      <div className="ccx-trust-two">
+        <label>Mailing address<input required minLength={8} maxLength={254} value={fields.agency} onChange={e=>change('agency',e.target.value)}/></label>
+        <label>Telephone<input required minLength={7} maxLength={254} value={fields.jurisdiction} onChange={e=>change('jurisdiction',e.target.value)}/></label>
+      </div>
+      <label>Electronic signature<input required minLength={2} maxLength={254} value={fields.signature} onChange={e=>change('signature',e.target.value)}/></label>
+      <label className="ccx-trust-check"><input type="checkbox" required checked={fields.authorized} onChange={e=>change('authorized',e.target.checked)}/>
+        <span>{fields.scope==='takedown'?'I am the copyright owner or am authorized to act for the owner.':'I am the affected uploader or am authorized to submit this counter-notice.'}</span>
+      </label>
+      <label className="ccx-trust-check"><input type="checkbox" required checked={fields.good_faith} onChange={e=>change('good_faith',e.target.checked)}/>
+        <span>{fields.scope==='takedown'?'I believe in good faith that the identified use is unauthorized, and certify under penalty of perjury that the information is accurate and I am authorized to act.':'I declare under penalty of perjury that I believe the material was removed through mistake or misidentification, consent to the applicable federal district court jurisdiction, and accept service of process from the claimant.'}</span>
+      </label>
+    </>}
+  </section>}
   <label>Describe your concern or request<textarea value={fields.details} required minLength={10} maxLength={4000} rows={5} onChange={e=>change('details',e.target.value)}/></label>
   {ncii&&<><label>Electronic signature<input value={fields.signature} required minLength={2} maxLength={150} onChange={e=>change('signature',e.target.value)} placeholder="Type your name"/></label><label className="ccx-trust-check"><input type="checkbox" required checked={fields.authorized} onChange={e=>change('authorized',e.target.checked)}/><span>I am depicted in the material or am authorized to act on behalf of the depicted person.</span></label><label className="ccx-trust-check"><input type="checkbox" required checked={fields.good_faith} onChange={e=>change('good_faith',e.target.checked)}/><span>I have a good-faith belief that the intimate depiction was published without the depicted person’s consent, including any applicable synthetic or manipulated depiction.</span></label></>}
   {law&&<><p>Submitting this form never grants system access. Do not attach warrants or private evidence here; an independently verified secure channel is required for subsequent exchange.</p><div className="ccx-trust-two">{[['agency','Agency'],['jurisdiction','Jurisdiction'],['case_reference','Case reference'],['legal_basis','Applicable legal authority']].map(([field,label])=><label key={field}>{label}<input required minLength={field==='legal_basis'?5:2} value={fields[field]} maxLength={254} onChange={e=>change(field,e.target.value)}/></label>)}</div><label>Precisely scoped records, identifiers and time range<textarea required minLength={5} maxLength={4000} rows={3} value={fields.scope} onChange={e=>change('scope',e.target.value)}/></label></>}
@@ -110,7 +136,7 @@ export default function TrustSite({children}){
  },[legalPage]);
  useEffect(()=>{if(legalPage)document.title=(page?.title|| (slug==='cookies'?'Cookie preferences':slug==='review'?'Staff review':'Trust & safety'))+' | Content ConnectX';},[legalPage,page,slug]);
  if(!legalPage)return <>{children}<TrustFooter homePage={path===''}/></>;
- const formKind={'content-removal':'ncii',support:'support',privacy:'privacy',accessibility:'accessibility',affiliates:'affiliate','law-enforcement':'law_enforcement'}[slug]||(page&&!['cookies','review'].includes(slug)?'support':null);
+ const formKind={copyright:'copyright','content-removal':'ncii',support:'support',privacy:'privacy',accessibility:'accessibility',affiliates:'affiliate','law-enforcement':'law_enforcement'}[slug]||(page&&!['cookies','review'].includes(slug)?'support':null);
  return <div className="ccx-trust-layout"><header className="ccx-trust-header"><a className="ccx-trust-brand" href="/"><BrandWordmark brand="content"/></a><a href="/Dashboard">Return to workspace</a></header>
   <main className="ccx-trust-page"><p className="ccx-trust-eyebrow">TRUST · PRIVACY · SUPPORT</p><h1>{page?.title||(slug==='cookies'?'Cookie preferences':slug==='review'?'Staff review':'Page not found')}</h1>
    {!config?.policies_approved&&!['cookies','review'].includes(slug)&&<aside className="ccx-trust-draft"><strong>Pre-launch policy draft — operator and legal review required.</strong><p>This page is not a certification of worldwide compliance or a substitute for final terms. Public reporting is not active until the intake notice below confirms availability.</p></aside>}
