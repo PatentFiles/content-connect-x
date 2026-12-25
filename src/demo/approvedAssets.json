@@ -490,5 +490,115 @@
       "rights_confirmed": true,
       "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
     }
+  },
+  "demo-la-venue-069": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-069.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-069.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
+  },
+  "demo-la-venue-075": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-075.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-075.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
+  },
+  "demo-la-venue-076": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-076.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-076.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
+  },
+  "demo-la-venue-077": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-077.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-077.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
+  },
+  "demo-la-venue-079": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-079.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-079.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
+  },
+  "demo-la-venue-080": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-080.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-080.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
+  },
+  "demo-la-venue-081": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-081.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-081.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
+  },
+  "demo-la-venue-083": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-083.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-083.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
+  },
+  "demo-la-venue-084": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-084.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-084.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
+  },
+  "demo-la-venue-085": {
+    "cover_url": "/demo-assets/properties/demo-la-venue-085.webp",
+    "gallery": [
+      "/demo-assets/properties/demo-la-venue-085.webp"
+    ],
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional architectural photograph, visually inspected; not a real property or address."
+    }
   }
 }
