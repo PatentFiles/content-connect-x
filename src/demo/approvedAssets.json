@@ -1,1 +1,82 @@
-{}
+{
+  "demo-person-tommy-ryder": {
+    "avatar_url": "/demo-assets/people/demo-person-tommy-ryder.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-jade-ryder": {
+    "avatar_url": "/demo-assets/people/demo-person-jade-ryder.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-avery-lane": {
+    "avatar_url": "/demo-assets/people/demo-person-avery-lane.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-jordan-vale": {
+    "avatar_url": "/demo-assets/people/demo-person-jordan-vale.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-morgan-ellis": {
+    "avatar_url": "/demo-assets/people/demo-person-morgan-ellis.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-cameron-reed": {
+    "avatar_url": "/demo-assets/people/demo-person-cameron-reed.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-riley-brooks": {
+    "avatar_url": "/demo-assets/people/demo-person-riley-brooks.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-drew-parker": {
+    "avatar_url": "/demo-assets/people/demo-person-drew-parker.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-sage-monroe": {
+    "avatar_url": "/demo-assets/people/demo-person-sage-monroe.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-blake-rowan": {
+    "avatar_url": "/demo-assets/people/demo-person-blake-rowan.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  }
+}
