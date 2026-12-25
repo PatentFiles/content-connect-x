@@ -176,6 +176,10 @@ function identity(action){
 }
 export function demoFunction(name,args={}){
  if(name==='directory')return directory(args);
+ if(name==='membership-billing'){
+  if(args.action==='status')return {demo:true,ready:false,subscription:null,prepaid_max_cents:0,cancel_at_period_end:false};
+  return blocked(); // Mock mode never creates a real checkout or cancels a subscription.
+ }
  if(name==='host-operations'){
   const d=data(),owned=d.properties.filter((p,i)=>i%7===0);
   if(args.action==='overview')return {properties:clone(owned),pending_cleaning_reviews:1,upcoming_cleans:2,pending_invites:1,demo:true};

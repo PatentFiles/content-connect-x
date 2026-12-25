@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {PROFESSIONAL_ROLES,DEFAULT_PREMIUM_PLANS,FREE_BENEFITS,ROLE_BENEFITS,MEMBERSHIP_TERMS,membershipTermPrice} from '../src/supabase/membershipCatalog.mjs';
 import {isFreeAction,localContactStatus,milesBetween} from '../supabase/functions/member-workflows/contactPolicy.mjs';
 import {readFileSync} from 'node:fs';
+import {hasActivePremium} from '../supabase/functions/_shared/browseMembershipPolicy.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('monthly pricing excludes Host and includes configured agent capacities',()=>{
  assert.equal(PROFESSIONAL_ROLES.some(p=>p.id==='host'),false);
@@ -11,12 +12,13 @@ test('monthly pricing excludes Host and includes configured agent capacities',()
  for(const role of PROFESSIONAL_ROLES)assert.ok(DEFAULT_PREMIUM_PLANS.some(p=>p.role_type===role.id));
  assert.equal(PROFESSIONAL_ROLES.length,11);
  assert.deepEqual(DEFAULT_PREMIUM_PLANS.filter(p=>p.role_type==='agent').map(p=>p.roster_seats),[10,25,null]);
- assert.equal(FREE_BENEFITS.some(s=>s.includes('25-mile')),true);
+ assert.equal(FREE_BENEFITS.some(s=>s.includes('25-mile')),false);
+ assert.equal(FREE_BENEFITS.length,3);
  for(const role of PROFESSIONAL_ROLES)assert.ok(ROLE_BENEFITS[role.id].items.length>=2,role.id+' needs a description without invented paid plans');
 });
-test('five local contact actions are separately gated from premium collaboration features',()=>{
- for(const a of ['request_connection','respond_connection','send_message','list_messages','list_notifications'])assert.equal(isFreeAction(a),true);
- for(const a of ['create_contract','create_collaboration','create_group_conversation','view_social_links'])assert.equal(isFreeAction(a),false);
+test('Free membership is browse-only; contact, private messages and collaborations require Premium',()=>{
+ for(const a of ['list_notifications','mark_notification_read','mark_all_notifications_read'])assert.equal(isFreeAction(a),true);
+ for(const a of ['request_connection','respond_connection','list_connection_requests','send_message','list_messages','list_conversations','create_conversation','create_contract','create_collaboration','create_group_conversation','view_social_links'])assert.equal(isFreeAction(a),false);
 });
 test('same-city and mapped-city access use a strict 25 mile cutoff',()=>{
  const la={city:'Los Angeles',state:'CA',country:'United States'};
@@ -51,13 +53,12 @@ test('private socials require verified paid authorization, never free browser re
  assert.match(backend,/Professional social links require Premium membership/i);
 });
 
-test('free verified member messaging is backed by restrictive Supabase RLS policies',()=>{
- const sql=read('supabase/migrations/20261117134400_verified_free_chat_rls.sql');
- assert.match(sql,/create or replace function ccx_internal\.can_read_premium_chat/);
- assert.match(sql,/latest\.status='approved'/);
- assert.match(sql,/security\.banned or security\.suspended/);
- assert.match(sql,/as restrictive for select to authenticated/i);
- assert.doesNotMatch(sql,/member_subscriptions/);
+test('paid-only chat preserves the existing admission and participant RLS protections',()=>{
+ const sql=read('supabase/migrations/20261225165000_ccx_browse_only_free_membership.sql');
+ assert.match(sql,/create or replace function ccx_internal\.can_read_premium_chat/i);
+ assert.match(sql,/member_admissions/);assert.match(sql,/member_subscriptions/);assert.match(sql,/NOT s\.banned AND NOT s\.suspended/i);
+ assert.match(sql,/allowed_tiers=ARRAY\['premium'\]/);
+ const backend=read('supabase/functions/collab-suite/index.ts');assert.match(backend,/Active Premium membership required/);assert.match(backend,/member_subscriptions/);
 });
 
 test('all professions and agency tiers have exact monthly and prepaid totals',()=>{
@@ -72,4 +73,15 @@ test('all professions and agency tiers have exact monthly and prepaid totals',()
  assert.equal(membershipTermPrice(1999,'six_months').total_cents,10795);
  assert.equal(membershipTermPrice(1999,'annual').total_cents,19190);
  assert.equal(membershipTermPrice(1999,'invalid'),null);
+});
+
+test('authoritative membership helper fails closed for free, expired and restricted accounts',async()=>{
+ const db=(account,plan,error=null)=>({from(name){const q={select(){return q;},eq(){return q;},async maybeSingle(){return {data:name==='account_security'?account:plan,error};}};return q;}});
+ const member={admin:false,banned:false,suspended:false};
+ assert.equal(await hasActivePremium(db(member,null),'fixture'),false);
+ assert.equal(await hasActivePremium(db(member,{status:'active',period_end:'2000-01-01T00:00:00Z'}),'fixture'),false);
+ assert.equal(await hasActivePremium(db(member,{status:'trial',period_end:'2099-01-01T00:00:00Z'}),'fixture'),true);
+ assert.equal(await hasActivePremium(db({...member,banned:true},{status:'active',period_end:null}),'fixture'),false);
+ assert.equal(await hasActivePremium(db({...member,admin:true},null),'fixture'),true);
+ await assert.rejects(hasActivePremium(db(member,null,{message:'database error'}),'fixture'),/MEMBERSHIP_UNAVAILABLE/);
 });

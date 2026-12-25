@@ -8,7 +8,7 @@ const photoId='30000000-0000-4000-8000-000000000003';
 const request=(body,method='POST')=>new Request('https://example.test/functions/v1/connect-feed',{
  method,headers:{'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify(body)}:{})
 });
-function harness({user={id:userId},canRead=true,throwing=null,items=[]}={}){
+function harness({user={id:userId},canRead=true,throwing=null,items=[],premium=true}={}){
  const calls=[],links=[];
  const db={
   rpc:async(name,args)=>{
@@ -37,7 +37,7 @@ function harness({user={id:userId},canRead=true,throwing=null,items=[]}={}){
    return {data:{signedUrl:'https://example.supabase.co/storage/v1/object/sign/member-private/'+path},error:null};
   }
  };}};
- return {calls,links,handler:createConnectFeedHandler({authenticate:async()=>user,db,storage})};
+ return {calls,links,handler:createConnectFeedHandler({authenticate:async()=>user,db,storage,hasPremium:async()=>premium})};
 }
 test('anonymous access never reaches the database',async()=>{
  const h=harness({user:null});const r=await h.handler(request({action:'feed',mode:'friends'}));
@@ -66,7 +66,7 @@ test('only approved, private signed photos are delivered with an explicit allowl
  assert.equal(h.links[0].seconds,180);
  assert.equal(h.links.length,1);
 });
-test('Free interactions are not locally gated and comments require a view authorization check',async()=>{
+test('Premium comments require a view authorization check',async()=>{
  const h=harness();
  const r=await h.handler(request({action:'comment',post_id:postId,text:'Looks great'}));
  assert.equal(r.status,201);
@@ -136,4 +136,11 @@ test('adult nude photos are revealed intentionally; reports quarantine without a
  assert.match(migration,/p_reason in \('unsafe','rights','privacy'\)/);
  assert.match(migration,/status='hidden',hidden_at=now\(\)/);
  assert.doesNotMatch(migration,/UPDATE\s+public\.account_security\s+SET\s+banned/i);
+});
+
+test('browse-only Free members cannot like or comment even with fabricated paid claims; saving remains possible',async()=>{
+ const h=harness({premium:false});
+ for(const action of ['like','comment']){const r=await h.handler(request({action,post_id:postId,text:'Hello',paid:true}));assert.equal(r.status,403);}
+ assert.equal(h.calls.filter(x=>x.name==='ccx_feed_interact').length,0);
+ const saved=await h.handler(request({action:'save',post_id:postId}));assert.equal(saved.status,200);
 });

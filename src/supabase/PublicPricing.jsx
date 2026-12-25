@@ -4,7 +4,7 @@ import React,{useEffect,useState} from 'react';
 import {ArrowRight,Check,ShieldCheck,UsersRound,Building2,LockKeyhole} from 'lucide-react';
 import {supabase} from '@/api/supabaseClient';
 import {membershipCall} from './membershipBillingApi';
-import {PROFESSIONAL_ROLES,ROLE_BENEFITS,FREE_BENEFITS,DEFAULT_PREMIUM_PLANS,MEMBERSHIP_TERMS,membershipTermPrice} from './membershipCatalog.mjs';
+import {PROFESSIONAL_ROLES,ROLE_BENEFITS,FREE_BENEFITS,PREMIUM_BENEFITS,DEFAULT_PREMIUM_PLANS,MEMBERSHIP_TERMS,membershipTermPrice} from './membershipCatalog.mjs';
 
 function Card({eyebrow,title,price,features,subtitle,highlight=false,action,href='/signup',disabled=false,onClick=null,footer=null}){
  return <article className={'flex h-full flex-col rounded-2xl border p-5 sm:p-7 '+
@@ -92,7 +92,7 @@ export default function PublicPricing({signedIn=false,onNavigate=(destination)=>
    </h1>
    <p className="mt-5 text-base leading-7 text-[var(--cc-text-secondary)]">
     Create your profile and independently verify you are 18 or older before using the protected network.
-    Free members can discover creators worldwide; premium unlocks global collaboration.
+    Free membership lets you explore the marketplace and save your favorites. Professional Premium unlocks messaging, member-shared social links, collaborations and the role-specific production tools below.
    </p>
   </div>
   <section className="mt-9" aria-labelledby="pricing-role-heading">
@@ -126,9 +126,9 @@ export default function PublicPricing({signedIn=false,onNavigate=(destination)=>
    </div>
   </section>
   <section className="mx-auto mt-6 grid max-w-5xl gap-5 md:grid-cols-2" aria-label="Membership choices">
-   <Card eyebrow="Get started" title="Free Membership" price="$0" subtitle="No payment is required for registration or independent age verification."
+   <Card eyebrow="Browse only" title="Free Membership" price="$0" subtitle="Explore the network before upgrading. Messaging, social links, connection requests and new collaborations require Premium."
     features={FREE_BENEFITS} action={signedIn?'Free plan information':'Create a free account'} href="/signup" disabled={signedIn}/>
-   <Card highlight eyebrow="Expanded access" title={role==='studio'?'Studio Membership':'Professional Membership'}
+   <Card highlight eyebrow="Full professional access" title={role==='studio'?'Studio Membership':'Professional Membership'}
     price={offer?<>{price}<span className="ml-1 text-base font-medium text-[var(--cc-text-secondary)]">{offer.days===30?'per month':offer.days===180?'for 6 months':'per year'}</span></>:price}
     subtitle={offer?<>{role==='agent'&&<span className="block">{selected.label}</span>}{offer.days===30?'Monthly membership. Cancel future renewals at any time.':<><span className="block font-semibold text-green-700">Save {money(offer.savings_cents)} compared with monthly billing.</span><span className="block">Equivalent to about {money(offer.monthly_equivalent_cents)} per month · {money(offer.total_cents)} paid upfront.</span><span className="block">No automatic renewal.</span></>}</>:'Premium pricing is not available for this role.'}
     footer={offer?<div className="mt-5 space-y-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-3 text-sm leading-6" aria-label="Checkout and renewal terms">
@@ -139,7 +139,7 @@ export default function PublicPricing({signedIn=false,onNavigate=(destination)=>
         <span>I expressly authorize the displayed {offer.days===30?'recurring charges and cancellation terms':'one-time charge and nonrenewing term'}.</span>
       </label>}
     </div>:null}
-    features={premium.items} disabled={!selected||paying||(signedIn&&(!termReady||currentlyPaid||!accepted))} href="/signup" onClick={signedIn?checkout:null} action={!signedIn?'Create an account to subscribe':currentlyPaid?'Your membership is active':!selected?'Premium plan not yet configured for this role':paying?'Opening secure checkout…':termReady?'Continue to secure CCBill checkout':offer?.days!==30&&billing?.ready?'Prepaid checkout awaits merchant approval':'Membership checkout opens after approved billing is connected'}/>
+    features={[...PREMIUM_BENEFITS,...premium.items]} disabled={!selected||paying||(signedIn&&(!termReady||currentlyPaid||!accepted))} href="/signup" onClick={signedIn?checkout:null} action={!signedIn?'Create an account to subscribe':currentlyPaid?'Your membership is active':!selected?'Premium plan not yet configured for this role':paying?'Opening secure checkout…':termReady?'Continue to secure CCBill checkout':billing?.demo?'Mock preview · checkout disabled':offer?.days!==30&&billing?.ready?'Prepaid checkout awaits merchant approval':'Membership checkout opens after approved billing is connected'}/>
   </section>
   <p className="mx-auto mt-4 max-w-5xl text-center text-xs leading-6 text-[var(--cc-text-secondary)]">
    Monthly memberships renew on CCBill’s 30-day billing cycle. Six-month and annual memberships are single prepaid terms of 180 and 365 days respectively, with no automatic renewal. Cancellation stops future monthly renewals and preserves paid access. No prorated refunds are provided, except where required by applicable law.
@@ -147,14 +147,14 @@ export default function PublicPricing({signedIn=false,onNavigate=(destination)=>
   <section className="mx-auto mt-7 grid max-w-5xl gap-4 sm:grid-cols-3">
    <div className="ccx-surface p-5"><ShieldCheck size={22} className="text-[var(--cc-link)]"/><h3 className="mt-3 font-semibold text-[var(--cc-text-primary)]">Verified adults only</h3>
     <p className="mt-2 text-sm leading-6 text-[var(--cc-text-secondary)]">Every member must complete independent 18+ verification before entering the professional network.</p></div>
-   <div className="ccx-surface p-5"><UsersRound size={22} className="text-[var(--cc-link)]"/><h3 className="mt-3 font-semibold text-[var(--cc-text-primary)]">Free local introductions</h3>
-    <p className="mt-2 text-sm leading-6 text-[var(--cc-text-secondary)]">Up to five distinct local contacts within a rolling seven days; long-distance profiles remain searchable and savable.</p></div>
+   <div className="ccx-surface p-5"><UsersRound size={22} className="text-[var(--cc-link)]"/><h3 className="mt-3 font-semibold text-[var(--cc-text-primary)]">Browse before upgrading</h3>
+    <p className="mt-2 text-sm leading-6 text-[var(--cc-text-secondary)]">Browse profiles and listings and save favorites at no charge. Upgrade to initiate contacts, messages or collaborations.</p></div>
    <div className="ccx-surface p-5"><Building2 size={22} className="text-[var(--cc-link)]"/><h3 className="mt-3 font-semibold text-[var(--cc-text-primary)]">Host Connect locations</h3>
     <p className="mt-2 text-sm leading-6 text-[var(--cc-text-secondary)]">Property listings and booking-based host fees belong to the independent Host Connect marketplace.</p></div>
   </section>
   <div className="mx-auto mt-7 max-w-5xl rounded-2xl border border-[var(--cc-border)] bg-[var(--cc-surface-subtle)] p-5 text-sm leading-7 text-[var(--cc-text-secondary)]">
    <div className="flex items-center gap-2 font-semibold text-[var(--cc-text-primary)]"><LockKeyhole size={19}/> Billing status</div>
-   <p className="mt-2">{billing?.ready?'Secure card entry is hosted by CCBill. Checkout confirms your selected term and total. Monthly memberships renew; prepaid memberships expire at the paid-through date without a rebill.':'Checkout opens after the approved recurring merchant account, hosted form and authenticated callback service are connected. No payment is needed to create a free account.'}</p>
+   <p className="mt-2">{billing?.demo?'Mock data preview only. No real subscription or checkout can be created.':billing?.ready?'Secure card entry is hosted by CCBill. Checkout confirms your selected term and total. Monthly memberships renew; prepaid memberships expire at the paid-through date without a rebill.':'Checkout opens after the approved recurring merchant account, hosted form and authenticated callback service are connected. No payment is needed to create a free account.'}</p>
    {billing?.subscription?.billing_provider==='ccbill'&&<section className="mt-4 space-y-3 rounded-xl border border-[var(--cc-border)] p-4" aria-label="Manage premium subscription">
     <h3 className="font-semibold text-[var(--cc-text-primary)]">Manage your premium membership</h3>
     <p>{isPrepaid?'Prepaid access ends:':'Next renewal / paid-through date:'} {billing.subscription.period_end?new Date(billing.subscription.period_end).toLocaleDateString():'See CCBill receipt'}. {isPrepaid?'No automatic renewal or cancellation is needed.':'Cancel any time before renewal. Premium access remains available through the already-paid period. Cancellation does not issue a refund.'}</p>

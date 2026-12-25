@@ -82,6 +82,7 @@ export default function CommunityHub({paid=false,userId}){
     }catch(e){setError(e.message);}
   };
   const like=async(id)=>{
+    if(!paid&&!posts.find(p=>p.id===id)?.liked)return;
     setError('');
     try{
       const result=await platformAction('community_toggle_reaction',{post_id:id});
@@ -103,11 +104,11 @@ export default function CommunityHub({paid=false,userId}){
     <div className="space-y-4 max-w-3xl">{posts.filter(post=>!savedOnly||savedIds.includes(post.id)).map(post=><article className={panel} key={post.id}>
       <div className="flex justify-between gap-2 mb-3"><div><p className="font-semibold">{post.author?.display_name||'Verified creator'}</p><p className="text-xs text-[var(--cc-text-secondary)]">{post.author?.role_type||'Creator'} · {post.author?.city||'Professional network'}</p>{post.author_id!==userId&&<button className="text-xs text-[var(--cc-text-secondary)] mt-1" onClick={()=>follow(post.author_id)}>{post.followed?'Following · Unfollow':'+ Follow creator'}</button>}</div><p className="text-xs text-[var(--cc-text-secondary)]">{new Date(post.published_at||post.created_at).toLocaleDateString()}</p></div>
       <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{post.body}</p>
-      <button className={'mt-4 inline-flex items-center gap-2 text-sm '+(post.liked?'text-[var(--cc-text-secondary)]':'text-[var(--cc-text-secondary)]')} onClick={()=>like(post.id)}><Heart size={16} fill={post.liked?'currentColor':'none'}/>{post.reactions||0}</button>
+      <button className={'mt-4 inline-flex items-center gap-2 text-sm '+(post.liked?'text-[var(--cc-text-secondary)]':'text-[var(--cc-text-secondary)]')} disabled={!paid&&!post.liked} onClick={()=>like(post.id)}><Heart size={16} fill={post.liked?'currentColor':'none'}/>{post.reactions||0}</button>
       <button className="text-xs text-[var(--cc-text-secondary)] mt-2" onClick={()=>save(post.id)}>{savedIds.includes(post.id)?'Saved · Remove bookmark':'Save post'}</button><Comments paid={paid} post={post}/>
     </article>)}
     {!posts.length&&<div className={panel}><p className="text-[var(--cc-text-secondary)]">No approved community posts are published yet.</p></div>}
     </div>
-    {!paid&&<p className="text-sm text-[var(--cc-text-secondary)]">Verified free accounts can read moderated posts and react. Premium adds publishing and comments.</p>}
+    {!paid&&<p className="text-sm text-[var(--cc-text-secondary)]">Verified Free accounts can browse and save moderated posts. Premium unlocks reactions, publishing and comments.</p>}
   </div>;
 }

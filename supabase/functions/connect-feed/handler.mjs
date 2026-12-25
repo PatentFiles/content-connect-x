@@ -2,6 +2,7 @@
  * All post visibility is enforced by service-only PostgreSQL procedures.
  * Photos are served from private Storage via short-lived viewer-authorized URLs.
  */
+import {hasActivePremium} from '../_shared/browseMembershipPolicy.mjs';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS'};
 const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(x);
@@ -39,7 +40,7 @@ async function resultOrThrow(task){
  if(error){const code=Object.keys(clientErrorCodes).find(k=>String(error.message).includes(k));throw Object.assign(new Error(code||'DATABASE_ERROR'),{code:code||'DATABASE_ERROR'});}
  return data;
 }
-export function createConnectFeedHandler({authenticate,db,storage}){
+export function createConnectFeedHandler({authenticate,db,storage,hasPremium=actor=>hasActivePremium(db,actor)}){
  const rpc=(name,args)=>resultOrThrow(db.rpc(name,args));
  const allowed=async(user,post)=>rpc('ccx_feed_can_view',{p_actor:user,p_post:post});
  const mediaUrl=async(path)=>{
@@ -90,6 +91,7 @@ export function createConnectFeedHandler({authenticate,db,storage}){
    if(!body||typeof body!=='object'||Array.isArray(body)||!actions.has(body.action))
     return reply({error:'Invalid feed action.'},400);
    const who=user.id,action=body.action;
+   if(['like','comment'].includes(action)&&!await hasPremium(who))return reply({error:'Premium membership is required for reactions and comments.'},403);
    if(action==='feed'){
     const mode=modes.has(body.mode)?body.mode:'friends';
     const author=['profile','profile_posts','profile_reposts','group'].includes(mode)&&uuid(body.author_id)?body.author_id:null;

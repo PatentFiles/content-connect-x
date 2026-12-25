@@ -10,13 +10,18 @@ export const PROFESSIONAL_ROLES=Object.freeze([
  {id:'equipment_rental',label:'Equipment Rental'},
 ]);
 export const FREE_BENEFITS=Object.freeze([
- 'Create a professional profile after mandatory 18+ verification',
- 'Browse verified professional profiles worldwide',
- 'Save local and long-distance profiles to Favorites',
- 'Connect with up to five people within your 25-mile local area per rolling week',
- 'Direct messaging with approved local connections, subject to free contact limits',
- 'Private account settings and consent controls',
- 'External creator social links remain hidden until Premium'
+ 'Create a basic profile after mandatory 18+ verification',
+ 'Browse and search the verified professional marketplace and production locations',
+ 'Save profiles and properties to Favorites'
+]);
+export const PREMIUM_BENEFITS=Object.freeze([
+ 'Everything in Free, plus professional networking and direct messaging',
+ 'Send and accept connection requests without the old local-contact allowance',
+ 'View professional social media links when members opt in to sharing them',
+ 'Create collaborations, invitations and production plans',
+ 'Access consent, agreements, contracts and scheduling tools when enabled',
+ 'Request eligible production locations and booking workflows',
+ 'Participate in moderated community groups, publish and comment where enabled'
 ]);
 export const ROLE_BENEFITS=Object.freeze({
  creator:{description:'Discover creators, plan content and manage your professional collaborations.',items:[

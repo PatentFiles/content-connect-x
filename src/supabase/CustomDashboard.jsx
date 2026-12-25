@@ -90,7 +90,7 @@ export default function CustomDashboard({profile,onNavigate,roleOverride,paid=fa
    {preview&&<p className="mb-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-subtle)] p-3 text-sm text-[var(--cc-text-secondary)]">
     Viewing the {roleTitle(role)} dashboard layout. Updates are published from your own signed-in account, not as another role.
    </p>}
-   {shown.map(item=>{const widget=catalog.find(w=>w.id===item.id);return widget?.kind==='people'?<section key={item.id} aria-label={widget.title} className="mb-5 space-y-3"><h2 className="text-lg font-semibold">{widget.title}</h2><DashboardPeople widget={widget} profile={profile} onNavigate={onNavigate}/></section>:null;})}
+   {shown.map(item=>{const widget=catalog.find(w=>w.id===item.id);return widget?.kind==='people'?<section key={item.id} aria-label={widget.title} className="mb-5 space-y-3"><h2 className="text-lg font-semibold">{widget.title}</h2><DashboardPeople widget={widget} profile={profile} onNavigate={onNavigate} paid={paid}/></section>:null;})}
    <ConnectFeed userId={userId} paid={paid} preview={preview} initialMode="discover" onNavigate={onNavigate}/>
   </main>
   <aside className="hidden min-w-0 space-y-4 xl:block" aria-label="Customizable dashboard cards and sponsored advertisements">

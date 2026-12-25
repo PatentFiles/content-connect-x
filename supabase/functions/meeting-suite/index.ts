@@ -18,16 +18,21 @@ Deno.serve(async req=>{
  const {data:{user},error:authError}=await auth.auth.getUser();
  if(authError||!user)return out({error:'Sign in required'},401);
  const db=createClient(url,service),uid=user.id;
- const [{data:security,error:securityError},{data:admission,error:ageError}]=await Promise.all([
+ const [{data:security,error:securityError},{data:admission,error:ageError},{data:plan,error:planError}]=await Promise.all([
   db.from('account_security').select('admin,banned,suspended').eq('user_id',uid).maybeSingle(),
-  db.from('member_admissions').select('admitted_at').eq('user_id',uid).not('admitted_at','is',null).limit(1)
+  db.from('member_admissions').select('admitted_at').eq('user_id',uid).not('admitted_at','is',null).limit(1),
+  db.from('member_subscriptions').select('status,period_end').eq('user_id',uid).maybeSingle()
  ]);
- if(securityError||ageError)return out({error:'Unable to verify account'},503);
+ if(securityError||ageError||planError)return out({error:'Unable to verify account'},503);
  if(!security||security.banned||security.suspended||!admission?.length)return out({error:'Verified active account required'},403);
  const admin=security.admin===true;
  const body=await req.json().catch(()=>null);
  if(!body||JSON.stringify(body).length>24000)return out({error:'Invalid request'},400);
  const action=text(body.action,60),scope=text(body.scope,24),scopeId=body.scope_id;
+ const paid=admin||(['active','trial'].includes(plan?.status)&&(!plan?.period_end||Date.parse(plan.period_end)>Date.now()));
+ // Preserve an existing participant's ability to withdraw consent or finish a stopped recording.
+ const safetyAction=action==='recording_stop'||action==='recording_finish'||(action==='consent_set'&&body.approved===false);
+ if(!paid&&!safetyAction)return out({error:'Active Premium membership required'},403);
  const vault=async(name,env)=>{
   const {data,error}=await db.rpc('ccx_secret_get',{p_name:name});
   if(!error&&typeof data==='string'&&data.trim())return data.trim();

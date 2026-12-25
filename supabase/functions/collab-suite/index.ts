@@ -34,16 +34,21 @@ Deno.serve(async req=>{
  const {data:{user},error:authError}=await auth.auth.getUser();
  if(authError||!user)return out({error:'Sign in required'},401);
  const db=createClient(url,secret),uid=user.id;
- const [security,age]=await Promise.all([
+ const [security,age,subscription]=await Promise.all([
    db.from('account_security').select('admin,banned,suspended').eq('user_id',uid).maybeSingle(),
-   db.from('member_admissions').select('admitted_at').eq('user_id',uid).not('admitted_at','is',null).limit(1)
+   db.from('member_admissions').select('admitted_at').eq('user_id',uid).not('admitted_at','is',null).limit(1),
+   db.from('member_subscriptions').select('status,period_end').eq('user_id',uid).maybeSingle()
  ]);
- if(security.error||age.error)return out({error:'Account verification unavailable'},503);
+ if(security.error||age.error||subscription.error)return out({error:'Account verification unavailable'},503);
  if(!security.data||security.data.banned||security.data.suspended||!age.data?.length)return out({error:'Verified active member required'},403);
  const admin=security.data.admin===true;
  const body=await req.json().catch(()=>null);
  if(!body||JSON.stringify(body).length>44000)return out({error:'Invalid request'},400);
  const action=txt(body.action,80);
+ const paid=admin||(['active','trial'].includes(subscription.data?.status)&&(!subscription.data?.period_end||Date.parse(subscription.data.period_end)>Date.now()));
+ // Browsing and own safety/account records stay available. Contact and production workflows require Premium.
+ const freeActions=new Set(['travel_list','friend_settings_get','friend_settings_save','testing_list','testing_submit']);
+ if(!paid&&!freeActions.has(action))return out({error:'Active Premium membership required'},403);
  const member=async cid=>{
   if(!uuid(cid))return false;
   const {data,error}=await db.from('collaboration_members').select('user_id').eq('collaboration_id',cid).eq('user_id',uid).maybeSingle();

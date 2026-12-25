@@ -6,10 +6,10 @@ const user='10000000-0000-4000-8000-000000000001';
 const group='20000000-0000-4000-8000-000000000002';
 const target='30000000-0000-4000-8000-000000000003';
 const request=body=>new Request('https://example.test/connect-groups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-function harness({member={id:user},aal='aal1',result={status:'requested'},failure=null}={}){
+function harness({member={id:user},aal='aal1',result={status:'requested'},failure=null,premium=true}={}){
  const calls=[];
  const db={rpc:async(name,args)=>{calls.push({name,args});return {data:failure?null:result,error:failure?{message:failure,code:'42501'}:null};}};
- return {calls,handler:createGroupHandler({authenticate:async()=>member,assurance:async()=>aal,db})};
+ return {calls,handler:createGroupHandler({authenticate:async()=>member,assurance:async()=>aal,db,hasPremium:async()=>premium})};
 }
 test('unauthenticated users cannot discover or inspect even public group metadata',async()=>{
  const h=harness({member:null});
@@ -95,4 +95,10 @@ test('group posts are routed through the existing moderated feed with no group p
  assert.match(ui,/action\('feed',\{mode:feedMode/);
  assert.match(ui,/aria-label="Attach a photo"/);
  assert.match(ui,/!groupId&&uploadFile&&<div/);
+});
+
+test('browse-only members cannot apply or accept group invitations; public discovery remains available',async()=>{
+ const h=harness({premium:false,result:{items:[]}});
+ for(const action of ['apply','accept'])assert.equal((await h.handler(request({action,group_id:group,paid:true}))).status,403);
+ assert.equal(h.calls.length,0);assert.equal((await h.handler(request({action:'discover'}))).status,200);
 });

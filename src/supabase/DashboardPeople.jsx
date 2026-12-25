@@ -14,7 +14,7 @@ async function directory(body){
  if(error||data?.error)throw Error(data?.error||'Profiles are currently unavailable.');
  return data?.results||[];
 }
-export default function DashboardPeople({widget,profile,onNavigate}){
+export default function DashboardPeople({widget,profile,onNavigate,paid=false}){
  const workspace=useRoleWorkspace();
  const [people,setPeople]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0),[expanded,setExpanded]=useState(false);
  const [selected,setSelected]=useState(null),[detail,setDetail]=useState(null),[links,setLinks]=useState({}),[detailError,setDetailError]=useState('');
@@ -40,11 +40,12 @@ export default function DashboardPeople({widget,profile,onNavigate}){
    const person=rows.find(row=>row.id===selected.id);
    if(!person)throw Error('This profile is no longer available.');
    setDetail(person);
+   if(!paid)return;
    const {data,error:failure}=await supabase.functions.invoke('member-workflows',{body:{action:'view_social_links',target_user_id:person.id}});
    if(request===selection.current&&!failure&&!data?.error)setLinks(data?.socials||{});
   }).catch(e=>{if(request===selection.current)setDetailError(e.message);});
   return()=>{selection.current++;element?.close();};
- },[selected]);
+ },[selected,paid]);
  const visible=expanded?people.slice(0,12):people.slice(0,3);
  if(needsLocation)return <div className="rounded-xl border border-[var(--cc-border)] p-3 text-sm"><p className="font-medium">Show nearby professionals</p><button type="button" onClick={()=>onNavigate('profile')} className="mt-3 min-h-11 text-[var(--cc-link)] underline">Set profile location</button></div>;
  if(loading)return <div className="animate-pulse space-y-2" role="status" aria-label="Loading featured profiles"><div className="h-40 rounded-xl bg-[var(--cc-surface-subtle)]"/><div className="h-5 w-2/3 rounded bg-[var(--cc-surface-subtle)]"/></div>;
@@ -55,7 +56,7 @@ export default function DashboardPeople({widget,profile,onNavigate}){
   </button>}
   {visible.length>0&&<div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-3" data-dashboard-people-grid="true">
    {visible.map(person=><div key={person.id} className="min-w-0" data-featured-profile={person.id}>
-    <MemberDiscoveryCard person={{...person,profile_age:undefined}} canFavorite={false} onClick={()=>setSelected(person)}/>
+    <MemberDiscoveryCard person={{...person,profile_age:undefined}} canFavorite={false} onFavorite={()=>{}} onClick={()=>setSelected(person)}/>
    </div>)}
   </div>}
   {people.length>3&&<button type="button" className="ccx-secondary flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} aria-label={expanded?'Collapse '+widget.title:'Expand '+widget.title}>
@@ -70,9 +71,9 @@ export default function DashboardPeople({widget,profile,onNavigate}){
     <h3>{detail.display_name}</h3><p>{roleTitle(detail.role_type)}</p><p>{[detail.city,detail.state,detail.country].filter(Boolean).join(', ')}</p>
     <p className="ccx-profile-bio">{detail.bio||'No biography shared yet.'}</p>
     <p>Age: verified adult (18+). Exact birth date is private.</p>
-    <h4>Shared professional links</h4>
+    {paid?<><h4>Shared professional links</h4>
     <div className="ccx-profile-links">{Object.entries(links).filter(([,url])=>validateWorkLink(url)).map(([label,url])=><a key={label} href={String(url)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{label}</a>)}</div>
-    {!Object.entries(links).some(([,url])=>validateWorkLink(url))&&<p>No public professional links listed.</p>}
+    {!Object.entries(links).some(([,url])=>validateWorkLink(url))&&<p>No public professional links listed.</p>}</>:<button type="button" className="ccx-widget-link" onClick={()=>{setSelected(null);onNavigate('membership');}}>Premium unlocks shared professional links</button>}
     <button type="button" className="ccx-widget-link" onClick={()=>{setSelected(null);onNavigate('directory');}}>Open Discovery profile</button>
    </>}
   </dialog>}

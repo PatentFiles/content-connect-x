@@ -431,6 +431,7 @@ Deno.serve(async(req)=>{
         const {data:prior,error:existingError}=await db.from('community_reactions').select('post_id')
           .eq('post_id',post.id).eq('user_id',uid).maybeSingle();
         if(existingError)throw existingError;
+        if(!paid&&!prior)return reject('Premium reactions required',403);
         const outcome=prior
           ?await db.from('community_reactions').delete().eq('post_id',post.id).eq('user_id',uid)
           :await db.from('community_reactions').insert({post_id:post.id,user_id:uid});

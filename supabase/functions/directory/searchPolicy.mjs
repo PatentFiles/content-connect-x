@@ -1,6 +1,6 @@
 /**
  * Privacy-preserving directory filters shared by Supabase Edge and Node tests.
- * Free members can browse distant profiles but cannot contact them unless locally eligible.
+ * Free members can browse and favorite profiles worldwide. Messaging and connections require Premium.
  * Never accept raw SQL, PostgREST filter expressions or unrestricted columns.
  */
 export const DIRECTORY_ROLES=Object.freeze([

@@ -1,10 +1,5 @@
 /** Local contact limits are based on public city centers, never home coordinates. */
-const freeActions=[
- 'list_connection_requests','request_connection','respond_connection',
- 'list_conversations','create_conversation','list_messages','send_message',
- 'mark_conversation_read','edit_message','delete_message','react_message',
- 'list_notifications','mark_notification_read','mark_all_notifications_read'
-];
+const freeActions=['list_notifications','mark_notification_read','mark_all_notifications_read'];
 export const isFreeAction=action=>freeActions.includes(action);
 const states={
  california:'ca',arizona:'az',nevada:'nv',florida:'fl',illinois:'il',

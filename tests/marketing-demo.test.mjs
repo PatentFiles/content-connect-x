@@ -64,3 +64,16 @@ test('every new dashboard card inherits stripe-free styling and mobile search de
  const source=fs.readFileSync('src/supabase/MarketplaceExplore.jsx','utf8');assert.match(source,/searchOpen,setSearchOpen\]=useState\(false\)/);assert.match(source,/aria-expanded=\{searchOpen\}/);assert.match(source,/HostVenueCategoryRail/);assert.match(source,/venueMatchesTypes/);
  const unsubscribe=subscribeDemo(()=>{});assert.equal(unsubscribe(),undefined);
 });
+
+test('mock billing is read-only and never opens an actual checkout',()=>{
+ reset();const billing=demoFunction('membership-billing',{action:'status'});assert.equal(billing.ready,false);assert.equal(billing.demo,true);
+ assert.throws(()=>demoFunction('membership-billing',{action:'create_checkout'}),/not available/i);stopDemo();
+});
+
+test('fictional creator profiles carry explicit diverse orientations and square asset dimensions',()=>{
+ const d=createMarketingFixtures(),creatorRows=d.profiles.filter(p=>p.role_type==='creator');assert.equal(creatorRows.length,22);
+ const kinds=new Set(creatorRows.map(p=>p.sexual_orientation));for(const v of ['straight','gay','lesbian','bisexual'])assert.ok(kinds.has(v));
+ const manifest=marketingAssetManifest(d);for(const p of creatorRows){const row=manifest.find(m=>m.entity_id===p.id);assert.equal(row.width,1000);assert.equal(row.height,1000);}
+ reset();const g=demoFunction('directory',{role:'creator',orientation:'gay'});assert.ok(g.results.length>0&&g.results.every(p=>p.sexual_orientation==='gay'));stopDemo();
+ const card=fs.readFileSync('src/supabase/MemberDiscoveryCard.jsx','utf8');assert.match(card,/data-profile-photo-square="true"/);assert.match(card,/aspect-square/);assert.doesNotMatch(card,/relative h-64/);
+});

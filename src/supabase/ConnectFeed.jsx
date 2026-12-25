@@ -1,5 +1,5 @@
 /** Connect Feed dashboard: one moderated post source for friends, following, discovery.
- * Free verified members can browse, react, save and comment; only Premium
+ * Free verified members can browse and save; only Premium
  * can submit posts and reposts. No public media URLs or third-party ad scripts.
  */
 import React,{useCallback,useEffect,useRef,useState} from 'react';
@@ -80,7 +80,7 @@ function FeedPost({post,paid,userId,onChanged,onError,preview=false}){
  const [local,setLocal]=useState(post),[notice,setNotice]=useState('');
  useEffect(()=>{setLocal(post);},[post]);
  const mutate=async(name,args={})=>{
-  if(busy||preview)return;
+  if(busy||preview||(!paid&&['like','comment','repost'].includes(name)))return;
   setBusy(true);setNotice('');
   try{
    const result=await action(name,{post_id:post.id,...args});
@@ -149,7 +149,7 @@ function FeedPost({post,paid,userId,onChanged,onError,preview=false}){
   </div>}
   {local.photos?.length>0&&<FeedPhotos photos={local.photos} revealed={revealedPhotos} onReveal={reveal}/>}
   <div className="flex flex-wrap items-center justify-between gap-1 border-t border-[var(--cc-border)] pt-3" data-feed-post-actions="true">
-   <button type="button" className={secondary} disabled={busy||preview} aria-label={local.liked?'Unlike post':'Like post'} aria-pressed={Boolean(local.liked)} onClick={()=>void mutate(local.liked?'unlike':'like')}>
+   <button type="button" className={secondary} disabled={busy||preview||(!paid&&!local.liked)} aria-label={local.liked?'Unlike post':'Like post'} aria-pressed={Boolean(local.liked)} onClick={()=>void mutate(local.liked?'unlike':'like')}>
     <Heart size={17} fill={local.liked?'currentColor':'none'}/><span>Like</span>{local.likes>0&&<span className="tabular-nums">{local.likes}</span>}
    </button>
    <button type="button" className={secondary} disabled={busy||preview} onClick={()=>void loadComments()}><MessageCircle size={17}/><span>Comments</span>{local.comments>0&&<span className="tabular-nums">{local.comments}</span>}</button>
@@ -168,10 +168,10 @@ function FeedPost({post,paid,userId,onChanged,onError,preview=false}){
    {comments.length?comments.map(c=><div key={c.id} className="rounded-xl bg-[var(--cc-surface-subtle)] p-3 text-sm">
     <strong>{c.author_name}</strong><p className="mt-1 whitespace-pre-wrap break-words">{c.body}</p>
    </div>):<p className="text-sm text-[var(--cc-text-secondary)]">No approved comments yet.</p>}
-   <form onSubmit={e=>{e.preventDefault();void mutate('comment',{text:commentText});}} className="flex flex-wrap gap-2">
+   {paid?<form onSubmit={e=>{e.preventDefault();void mutate('comment',{text:commentText});}} className="flex flex-wrap gap-2">
     <input value={commentText} minLength={2} maxLength={2000} required onChange={e=>setCommentText(e.target.value)} placeholder="Write a respectful comment…" className={input+' flex-1 min-w-40'}/>
     <button type="submit" className={primary} disabled={busy||preview||commentText.trim().length<2}><Send size={16}/>Comment</button>
-   </form>
+   </form>:<p className="text-xs text-[var(--cc-text-secondary)]">Upgrade to Premium to comment.</p>}
   </section>}
   {notice&&<p role="status" className="rounded-lg bg-[var(--cc-surface-subtle)] p-2 text-xs">{notice}</p>}
  </article>

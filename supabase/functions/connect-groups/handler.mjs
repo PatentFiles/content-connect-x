@@ -1,6 +1,7 @@
 /** Verified adult groups: public discovery only after site review;
  * private groups never appear in search. Membership changes are atomic RPCs.
  */
+import {hasActivePremium} from '../_shared/browseMembershipPolicy.mjs';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS'};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
@@ -35,7 +36,7 @@ async function parse(req){
  const b=new Uint8Array(bytes);let n=0;for(const part of parts){b.set(part,n);n+=part.length;}
  try{return JSON.parse(new TextDecoder().decode(b));}catch{return null;}
 }
-export function createGroupHandler({authenticate,assurance=async()=>null,db}){
+export function createGroupHandler({authenticate,assurance=async()=>null,db,hasPremium=actor=>hasActivePremium(db,actor)}){
  return async req=>{
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(req.method!=='POST')return reply({error:'Method not allowed'},405);
@@ -59,6 +60,7 @@ export function createGroupHandler({authenticate,assurance=async()=>null,db}){
       ||typeof body.description!=='string'||body.description.length>1000
       ||typeof body.rules!=='string'||body.rules.length>1500))
     return reply({error:'Complete the group name, privacy, description and rules.'},400);
+   if(['create','apply','accept','invite','approve','promote'].includes(action)&&!await hasPremium(user.id))return reply({error:'Premium membership is required to join or participate in groups.'},403);
    const args={p_actor:user.id,p_action:action,p_group:groupId,p_target:target,
     p_name:action==='create'?body.name:null,p_description:action==='create'?body.description:null,
     p_visibility:action==='create'?body.visibility:action==='moderate'&&['approve','reject'].includes(body.decision)?body.decision:null,

@@ -4,7 +4,7 @@
  * and resource membership checks. Raw tables do not expose client insert policies.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.95.0';
-import {isFreeAction,localContactStatus} from './contactPolicy.mjs';
+import {isFreeAction} from './contactPolicy.mjs';
 const cors={
   'Access-Control-Allow-Origin':'*',
   'Access-Control-Allow-Headers':'authorization, apikey, content-type',
@@ -50,7 +50,7 @@ Deno.serve(async req=>{
   const action=text(body.action,65);
   if(!verified)return fail('Complete account onboarding first',403);
   const freeSafetyActions=new Set(['block_user','unblock_user','submit_report','list_blocks']);
-  const decliningInvitation=action==='respond_invitation'&&body.status==='declined';
+  const decliningInvitation=['respond_invitation','respond_connection'].includes(action)&&body.status==='declined';
   if(!paid&&!freeSafetyActions.has(action)&&!isFreeAction(action)&&!decliningInvitation)return fail('Active paid membership required',402);
   // Real feature flags are evaluated on the server, never trusted from UI.
   const actionFeatures:Record<string,string>={
@@ -76,21 +76,6 @@ Deno.serve(async req=>{
     let hash=0;for(const char of uid+featureKey)hash=(hash*31+char.charCodeAt(0))>>>0;
     if(hash%100>=flag.rollout_percent)return fail('This feature is not enabled for your account yet',403);
   }
-  const enforceFreeContact=async(target:string)=>{
-    if(paid)return null;
-    const [profiles,areas]=await Promise.all([
-      admin.from('member_profiles').select('id,city,state,country').in('id',[uid,target]),
-      admin.from('hosting_public_areas').select('city,region,country,latitude,longitude').eq('approved',true)
-    ]);
-    if(profiles.error||areas.error)return 'Local contact eligibility is temporarily unavailable';
-    const my=profiles.data?.find(p=>p.id===uid),other=profiles.data?.find(p=>p.id===target);
-    const location=localContactStatus(my,other,areas.data||[]);
-    if(!location.allowed)return 'Free introductions are limited to 25 miles using city-level areas. Long-distance profiles can still be saved. '+(location.reason||'');
-    const {data:reserved,error}=await admin.rpc('ccx_reserve_free_contact',{p_actor:uid,p_target:target});
-    if(error)return 'Unable to check your free contact allowance right now';
-    if(reserved!==true)return 'You have reached five different local contacts in the rolling seven-day period. Upgrade to Premium for unlimited contacts.';
-    return null;
-  };
   const audit=async(type:string,id?:string,metadata:Record<string,unknown>={})=>{
     await admin.from('platform_action_audit').insert({actor_id:uid,action:type,target_type:type.split('_')[0],target_id:isId(id)?id:null,metadata});
   };
@@ -231,8 +216,6 @@ Deno.serve(async req=>{
           .eq('requester_id',target).eq('recipient_id',uid).maybeSingle();
         if(priorError)throw priorError;
         if(prior&&['pending','accepted'].includes(prior.status))return fail('Respond to the existing request instead',409);
-        const localBlock=await enforceFreeContact(target);
-        if(localBlock)return fail(localBlock,403);
         const {data,error}=await admin.rpc('ccx_request_connection',{p_actor:uid,p_target:target});
         if(error)return fail(error.code==='40001'?'A connection or pending request already exists':'Unable to request connection',error.code==='42501'?403:409);
         return respond({item:data},201);
@@ -247,10 +230,6 @@ Deno.serve(async req=>{
           .or(`and(blocker_id.eq.${uid},blocked_id.eq.${request.requester_id}),and(blocker_id.eq.${request.requester_id},blocked_id.eq.${uid})`).limit(1);
         if(blockError)throw blockError;
         if(blocks?.length)return fail('Connection unavailable',403);
-        if(body.status==='accepted'){
-          const localBlock=await enforceFreeContact(request.requester_id);
-          if(localBlock)return fail(localBlock,403);
-        }
         const {data:saved,error:updateError}=await admin.from('member_connection_requests')
           .update({status:body.status,responded_at:new Date().toISOString()})
           .eq('id',request.id).eq('status','pending').select('id,status').maybeSingle();
@@ -297,8 +276,6 @@ Deno.serve(async req=>{
         const {data:blocks,error:blockError}=await admin.from('member_blocks').select('blocker_id').or(`and(blocker_id.eq.${uid},blocked_id.eq.${target}),and(blocker_id.eq.${target},blocked_id.eq.${uid})`).limit(1);
         if(blockError)throw blockError;
         if(blocks?.length)return fail('This conversation cannot be created',403);
-        const localBlock=await enforceFreeContact(target);
-        if(localBlock)return fail(localBlock,403);
         const {data:convo,error}=await admin.from('conversations').insert({kind:'direct',created_by:uid}).select('id,created_at,title,kind').single();
         if(error)throw error;
         const {error:membersError}=await admin.from('conversation_members').insert([{conversation_id:convo.id,user_id:uid},{conversation_id:convo.id,user_id:target}]);
@@ -444,10 +421,7 @@ Deno.serve(async req=>{
           const {data:blocks,error:blockError}=await admin.from('member_blocks').select('blocker_id').or(`and(blocker_id.eq.${uid},blocked_id.eq.${target}),and(blocker_id.eq.${target},blocked_id.eq.${uid})`).limit(1);
           if(blockError)throw blockError;
           if(blocks?.length)return fail('Conversation unavailable',403);
-          const localBlock=await enforceFreeContact(target);
-          if(localBlock)return fail(localBlock,403);
         }
-        if(!paid&&recipients.length!==1)return fail('Free messaging is for direct local connections only',403);
         const {data,error}=await admin.from('messages').insert({conversation_id:cid,sender_id:uid,body:message}).select('id,conversation_id,sender_id,body,created_at').single();
         if(error)throw error;
         const {data:participants,error:participantError}=await admin.from('conversation_members').select('user_id').eq('conversation_id',cid);
