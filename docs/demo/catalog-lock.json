@@ -26,9 +26,9 @@
   "conversation_count": 12,
   "notification_count": 24,
   "asset_count": 118,
-  "approved_images": 34,
-  "missing_images": 84,
+  "approved_images": 44,
+  "missing_images": 74,
   "invalid_assets": [],
-  "catalog_sha256": "2f9d3530322de58ea0265997835ea41fc0312a88c373c6cc53b6b6de0f96a0df",
+  "catalog_sha256": "7759998cd4001f64da10d89dbe8d15d2cd1eab7df8655aa4144f1da6c8488433",
   "people_sha256": "18f8c35f162d54f5397bf9ba21d1f8aad945c5e89e3c96a2d9b2d20c1d63f3df"
 }
