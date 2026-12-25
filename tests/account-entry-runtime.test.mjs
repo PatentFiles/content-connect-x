@@ -49,8 +49,11 @@ async function call(name,action,extra={}){
 test('existing admitted admin accesses Friends with password sign-in and no age record',async()=>{
  reset();const r=await call('member-workflows','list_connection_requests');assert.equal(r.status,200);assert.deepEqual(r.body.items,[]);assert.equal(state.age_verification_requests.length,0);
 });
-test('completed signup does not require a current verification row or MFA for Friends',async()=>{
- reset({admin:false});assert.equal((await call('member-workflows','list_connection_requests')).status,200);
+test('admitted Free users cannot access Friends; Premium users need no repeat verification or MFA',async()=>{
+ reset({admin:false});const denied=await call('member-workflows','list_connection_requests',{paid:true});assert.equal(denied.status,402);assert.match(denied.body.error,/paid membership/i);
+ assert.equal((await call('member-workflows','list_notifications')).status,200);
+ state.member_subscriptions=[{user_id:uid,status:'active',period_end:null}];assert.equal((await call('member-workflows','list_connection_requests')).status,200);
+ state.member_subscriptions[0].period_end='2000-01-01T00:00:00Z';assert.equal((await call('member-workflows','list_connection_requests')).status,402);
 });
 test('pending signup cannot use direct APIs even with forged metadata and global gate disabled',async()=>{
  reset({admitted:false});const r=await call('member-workflows','list_connection_requests');assert.equal(r.status,403);assert.match(r.body.error,/onboarding/);
