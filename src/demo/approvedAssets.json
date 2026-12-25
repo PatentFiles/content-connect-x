@@ -158,5 +158,85 @@
       "rights_confirmed": true,
       "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
     }
+  },
+  "demo-person-lena-hartwell": {
+    "avatar_url": "/demo-assets/people/demo-person-lena-hartwell.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-noah-laurent": {
+    "avatar_url": "/demo-assets/people/demo-person-noah-laurent.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-zoe-mercer": {
+    "avatar_url": "/demo-assets/people/demo-person-zoe-mercer.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-adrian-cole": {
+    "avatar_url": "/demo-assets/people/demo-person-adrian-cole.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-sienna-blake": {
+    "avatar_url": "/demo-assets/people/demo-person-sienna-blake.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-miles-avery": {
+    "avatar_url": "/demo-assets/people/demo-person-miles-avery.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-keira-santos": {
+    "avatar_url": "/demo-assets/people/demo-person-keira-santos.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-ethan-rhodes": {
+    "avatar_url": "/demo-assets/people/demo-person-ethan-rhodes.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-aria-bell": {
+    "avatar_url": "/demo-assets/people/demo-person-aria-bell.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-lucas-west": {
+    "avatar_url": "/demo-assets/people/demo-person-lucas-west.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
   }
 }
