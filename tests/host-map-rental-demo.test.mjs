@@ -56,7 +56,9 @@ test('administrator mock slider is red OFF, green ON, accessible and server-stat
  assert.match(source,/enabled\?'ON':'OFF'/);
  assert.match(source,/transform:enabled\?'translateX\(30px\)':'translateX\(0px\)'/);
  assert.match(source,/onClick=\{\(\)=>onToggle\(\)\}/);
- assert.match(shell,/isAdmin&&approved&&demo&&<AdminMockToggle enabled=\{demo.enabled\} busy=\{demo.busy\} onToggle=\{\(\)=>void demo.toggle\(\)\}/);
+ assert.doesNotMatch(shell,/<AdminMockToggle/);
+ const settings=read('src/supabase/SupabaseApp.jsx');
+ assert.match(settings,/tab==='settings'/);assert.match(settings,/aria-label="Mock data settings"/);assert.match(settings,/<AdminMockToggle enabled=\{demo.enabled\} busy=\{demo.busy\} onToggle=\{\(\)=>void demo.toggle\(\)\}/);
  assert.doesNotMatch(source,/localStorage|sessionStorage|supabase/);
 });
 

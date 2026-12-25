@@ -20,7 +20,7 @@ Keep the existing demo indicator visible. These people, inventory, signatures, t
 
 ## Image status: profile and property thumbnails complete
 
-The 34 fictional profile thumbnails are installed; two studio accounts use original fictional studio marks. All 42 fictional property thumbnails and the 34 profile thumbnails have been installed. Product thumbnails (42) are intentionally outside this update. The current asset manifest and catalog-lock file track actual approved counts; the older validation snapshot records the previous release, not a fresh browser run.
+The 34 fictional profile thumbnails are installed; 22 creator photos use square editorial lifestyle composition, and two studio accounts use original fictional studio marks. Creator sexual orientation is explicitly fictional fixture metadata, not an inference from appearance. All 42 fictional property thumbnails and the 34 profile thumbnails have been installed. Product thumbnails (42) are intentionally outside this update. The current asset manifest and catalog-lock file track actual approved counts; the older validation snapshot records the previous release, not a fresh browser run.
 
 `asset-manifest.json` contains the complete handoff: 42 property cover images, 34 fictional profile thumbnails and 42 neutral product images, with exact filenames, dimensions and individual generation briefs. There are **118 catalog primary images**, of which 76 are profile and property thumbnails. Additional gallery angles are optional.
 

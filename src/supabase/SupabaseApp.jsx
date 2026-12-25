@@ -37,6 +37,7 @@ import {scrollToNewPage} from './navigationScroll.mjs';
 import IdentityVerification from './IdentityVerification';
 import PublicLandingSections from './PublicLandingSections';
 import {useAdminDemo} from './useAdminDemo';
+import AdminMockToggle from './AdminMockToggle';
 import {useAuthAppearance} from './authAppearance';
 import PublicPricing from './PublicPricing';
 import BrandWordmark from './BrandWordmark';
@@ -541,6 +542,7 @@ export default function SupabaseApp() {
     {tab==='portfolio'&&approved&&<MediaGallery userId={displayUser.id} paid={paid} admin={isAdmin}/>}
     {tab==='testing'&&approved&&<PassClearanceHub isAdmin={isAdmin}/>}
     {tab==='settings'&&(isAdmin&&!rolePreview?<div className="space-y-5">
+        {approved&&<section className="ccx-surface space-y-3 p-5" aria-label="Mock data settings"><h2 className="text-lg font-semibold">Mock data</h2><p className="text-sm text-[var(--cc-text-secondary)]">Administrator-only recording and preview mode. This does not create real members, bookings or payments.</p><AdminMockToggle enabled={demo.enabled} busy={demo.busy} onToggle={()=>void demo.toggle()}/>{demo.error&&<p role="alert">{demo.error}</p>}</section>}
         <FeedPreferencesSettings userId={displayUser.id}/>
         <AdminConsole key={tab} initialSection="features"
          onFeatureChange={()=>refreshFeatureFlags().catch(()=>setVisibleFeatures({}))}/>

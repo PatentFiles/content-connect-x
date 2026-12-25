@@ -1,5 +1,5 @@
 {
-  "version": "connectx-los-angeles-2026.11.25-v3",
+  "version": "connectx-los-angeles-2026.11.25-v4",
   "notice": "All described people, properties and products are fictional. No asset is approved until it is installed and its rights are recorded.",
   "assets": [
     {
@@ -341,10 +341,10 @@
     {
       "entity_id": "demo-person-tommy-ryder",
       "path": "/demo-assets/people/demo-person-tommy-ryder.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 32. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Tommy Ryder."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Tommy Ryder, age 32, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-jade-ryder",
@@ -357,50 +357,50 @@
     {
       "entity_id": "demo-person-avery-lane",
       "path": "/demo-assets/people/demo-person-avery-lane.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 29. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Avery Lane."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Avery Lane, age 29, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-jordan-vale",
       "path": "/demo-assets/people/demo-person-jordan-vale.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 31. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Jordan Vale."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Jordan Vale, age 31, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-morgan-ellis",
       "path": "/demo-assets/people/demo-person-morgan-ellis.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 28. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Morgan Ellis."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Morgan Ellis, age 28, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-cameron-reed",
       "path": "/demo-assets/people/demo-person-cameron-reed.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 34. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Cameron Reed."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Cameron Reed, age 34, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-riley-brooks",
       "path": "/demo-assets/people/demo-person-riley-brooks.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 27. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Riley Brooks."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Riley Brooks, age 27, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-drew-parker",
       "path": "/demo-assets/people/demo-person-drew-parker.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 30. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Drew Parker."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Drew Parker, age 30, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-sage-monroe",
@@ -453,18 +453,18 @@
     {
       "entity_id": "demo-person-skyler-west",
       "path": "/demo-assets/people/demo-person-skyler-west.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 26. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Skyler West."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Skyler West, age 26, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-reese-taylor",
       "path": "/demo-assets/people/demo-person-reese-taylor.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 30. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Reese Taylor."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Reese Taylor, age 30, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-jamie-flores",
@@ -477,42 +477,42 @@
     {
       "entity_id": "demo-person-taylor-lane",
       "path": "/demo-assets/people/demo-person-taylor-lane.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 28. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Taylor Lane."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Taylor Lane, age 28, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-nico-bennett",
       "path": "/demo-assets/people/demo-person-nico-bennett.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 33. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Nico Bennett."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Nico Bennett, age 33, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-maya-sterling",
       "path": "/demo-assets/people/demo-person-maya-sterling.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 31. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Maya Sterling."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Maya Sterling, age 31, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-lena-hartwell",
       "path": "/demo-assets/people/demo-person-lena-hartwell.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 28. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Lena Hartwell."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Lena Hartwell, age 28, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-noah-laurent",
       "path": "/demo-assets/people/demo-person-noah-laurent.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 36. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Noah Laurent."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Noah Laurent, age 36, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-zoe-mercer",
@@ -525,18 +525,18 @@
     {
       "entity_id": "demo-person-adrian-cole",
       "path": "/demo-assets/people/demo-person-adrian-cole.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 27. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Adrian Cole."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Adrian Cole, age 27, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-sienna-blake",
       "path": "/demo-assets/people/demo-person-sienna-blake.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 29. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Sienna Blake."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Sienna Blake, age 29, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-miles-avery",
@@ -549,10 +549,10 @@
     {
       "entity_id": "demo-person-keira-santos",
       "path": "/demo-assets/people/demo-person-keira-santos.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 30. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Keira Santos."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Keira Santos, age 30, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-ethan-rhodes",
@@ -565,18 +565,18 @@
     {
       "entity_id": "demo-person-aria-bell",
       "path": "/demo-assets/people/demo-person-aria-bell.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 26. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Aria Bell."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Aria Bell, age 26, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-lucas-west",
       "path": "/demo-assets/people/demo-person-lucas-west.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 31. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Lucas West."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Lucas West, age 31, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-isla-quinn",
@@ -589,26 +589,26 @@
     {
       "entity_id": "demo-person-owen-chase",
       "path": "/demo-assets/people/demo-person-owen-chase.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 28. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Owen Chase."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Owen Chase, age 28, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-naomi-ellis",
       "path": "/demo-assets/people/demo-person-naomi-ellis.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult woman, age 35. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Naomi Ellis."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Naomi Ellis, age 35, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-person-leo-marlow",
       "path": "/demo-assets/people/demo-person-leo-marlow.webp",
-      "width": 800,
+      "width": 1000,
       "height": 1000,
       "status": "approved",
-      "brief": "Photorealistic professional portrait of a fictional adult man, age 30. Friendly natural expression, fully clothed, soft daylight. Role: creator; show appropriate camera, editing workspace or office for specialist roles. Not based on a real person. Unique face for Leo Marlow."
+      "brief": "Square, photorealistic, non-explicit fashion or lifestyle creator portfolio photograph of fictional adult Leo Marlow, age 30, in tasteful wardrobe on a real-looking studio, beach or lifestyle set. Keep the full face and head in frame."
     },
     {
       "entity_id": "demo-product-lingerie-1",

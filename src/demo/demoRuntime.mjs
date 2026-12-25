@@ -96,6 +96,7 @@ function directory(args){
  if(args.query)rows=rows.filter(p=>p.display_name.toLowerCase().includes(args.query.toLowerCase()));
  if(args.role)rows=rows.filter(p=>p.role_type===args.role);
  if(args.gender)rows=rows.filter(p=>p.gender===args.gender);
+ if(args.orientation)rows=rows.filter(p=>p.sexual_orientation===args.orientation);
  if(args.min_age)rows=rows.filter(p=>p.age>=Number(args.min_age));if(args.max_age)rows=rows.filter(p=>p.age<=Number(args.max_age));
  for(const field of ['country','state','city'])if(args[field])rows=rows.filter(p=>p[field].toLowerCase()===String(args[field]).toLowerCase()||(field==='country'&&args[field]==='US'));
  const offset=Number(args.offset)||0;return {results:clone(rows.slice(offset,offset+100)),has_more:rows.length>offset+100,demo:true};

@@ -1,5 +1,5 @@
 {
-  "version": "connectx-los-angeles-2026.11.25-v3",
+  "version": "connectx-los-angeles-2026.11.25-v4",
   "clock": "2026-11-25T19:00:00.000Z",
   "property_count": 42,
   "category_counts": {
@@ -30,5 +30,5 @@
   "missing_images": 42,
   "invalid_assets": [],
   "catalog_sha256": "8877f5c5041738a555125bf39f25543b8a78f0bd40a488fcc24b35d6fd5dd3b3",
-  "people_sha256": "18f8c35f162d54f5397bf9ba21d1f8aad945c5e89e3c96a2d9b2d20c1d63f3df"
+  "people_sha256": "0229f089fabc4675117a21f7a7e68954bb4332f24d0d4f04687d743cfafdc8ba"
 }
