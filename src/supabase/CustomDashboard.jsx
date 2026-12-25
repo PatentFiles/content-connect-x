@@ -90,6 +90,7 @@ export default function CustomDashboard({profile,onNavigate,roleOverride,paid=fa
    {preview&&<p className="mb-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-subtle)] p-3 text-sm text-[var(--cc-text-secondary)]">
     Viewing the {roleTitle(role)} dashboard layout. Updates are published from your own signed-in account, not as another role.
    </p>}
+   {shown.map(item=>{const widget=catalog.find(w=>w.id===item.id);return widget?.kind==='people'?<section key={item.id} aria-label={widget.title} className="mb-5 space-y-3"><h2 className="text-lg font-semibold">{widget.title}</h2><DashboardPeople widget={widget} profile={profile} onNavigate={onNavigate}/></section>:null;})}
    <ConnectFeed userId={userId} paid={paid} preview={preview} initialMode="discover" onNavigate={onNavigate}/>
   </main>
   <aside className="hidden min-w-0 space-y-4 xl:block" aria-label="Customizable dashboard cards and sponsored advertisements">
@@ -99,18 +100,18 @@ export default function CustomDashboard({profile,onNavigate,roleOverride,paid=fa
   {preview&&<p className="ccx-surface p-4 text-sm">This is a role preview, not another member’s dashboard. Return to My dashboard to customize your own layout.</p>}
   {error&&<div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800"><p>{error}</p>{!editing&&<button type="button" className="mt-2 underline" onClick={()=>void load()}>Retry dashboard</button>}</div>}
   {notice&&<p role="status" className="text-sm text-emerald-800">{notice}</p>}
-  {editing&&<section aria-label="Add dashboard widgets" className="ccx-surface space-y-3 rounded-xl p-4"><div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">Choose up to four widgets</h2><button type="button" className="text-xs underline" onClick={()=>setDraft([])} disabled={saving}>Clear dashboard</button></div><p className="text-sm" style={{color:'var(--cc-text-secondary)'}}>Choose up to four cards for this desktop sidebar. Your feed remains the main dashboard and is always available on mobile.</p><div className="ccx-widget-catalog">{catalog.map(w=>{
+  {editing&&<section aria-label="Add dashboard widgets" className="ccx-surface space-y-3 rounded-xl p-4"><div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">Choose up to four widgets</h2><button type="button" className="text-xs underline" onClick={()=>setDraft([])} disabled={saving}>Clear dashboard</button></div><p className="text-sm" style={{color:'var(--cc-text-secondary)'}}>Choose up to four optional cards. Featured profiles appear in the main dashboard grid; other widgets appear in the desktop sidebar.</p><div className="ccx-widget-catalog">{catalog.map(w=>{
    const added=draft.some(item=>item.id===w.id);
    return <button type="button" key={w.id} className="ccx-catalog-option" disabled={saving||added||draft.length>=4} aria-label={(added?'Added ':'Add ')+w.title} onClick={()=>setDraft(v=>v.length>=4?v:[...v,{id:w.id,width:'normal'}])}><span className="flex items-center gap-2"><Plus size={15}/><strong>{w.title}</strong></span><span>{w.description}</span><small>{added?'Added to your dashboard':'Add module'}</small></button>;
   })}</div></section>}
   {loading&&!data&&<p role="status" className="ccx-widget-note">Loading your saved dashboard…</p>}
   {!loading&&!error&&shown.length===0&&<p className="text-sm text-[var(--cc-text-secondary)]">Add up to four optional desktop cards using Customize.</p>}
   <section className="ccx-widget-rail flex flex-col gap-3" aria-label="Customizable dashboard widget strip">{shown.map((item,index)=>{
-   const widget=catalog.find(w=>w.id===item.id);if(!widget)return null;
+   const widget=catalog.find(w=>w.id===item.id);if(!widget||(!editing&&widget.kind==='people'))return null;
    return <article key={item.id} aria-label={widget.title} className="ccx-surface ccx-dashboard-card min-w-0 rounded-xl p-4">
     <h2 className="mb-3 text-sm font-semibold">{widget.title}</h2>
     {editing&&<div className="mb-4 flex flex-wrap items-center gap-2"><button className={secondary} type="button" disabled={saving||index===0} aria-label={'Move '+widget.title+' earlier'} onClick={()=>setDraft(v=>moveDashboardWidget(v,item.id,-1))}><ArrowUp size={15}/></button><button className={secondary} type="button" disabled={saving||index===shown.length-1} aria-label={'Move '+widget.title+' later'} onClick={()=>setDraft(v=>moveDashboardWidget(v,item.id,1))}><ArrowDown size={15}/></button><button type="button" className={secondary} disabled={saving} aria-label={'Remove '+widget.title} onClick={()=>setDraft(v=>v.filter(w=>w.id!==item.id))}><Trash2 size={15}/></button></div>}
-    {widget.kind==='properties'?<DashboardProperties onNavigate={onNavigate}/>:widget.kind==='people'?<DashboardPeople widget={widget} profile={profile} onNavigate={onNavigate}/>:<Metric widget={widget} metric={data?.metrics?.[item.id]} onNavigate={onNavigate}/>}
+    {widget.kind==='properties'?<DashboardProperties onNavigate={onNavigate}/>:widget.kind==='people'?<p className="text-xs text-[var(--cc-text-secondary)]">Shown in the main dashboard as a profile grid.</p>:<Metric widget={widget} metric={data?.metrics?.[item.id]} onNavigate={onNavigate}/>}
    </article>;
   })}</section>
    <section aria-label="Sponsored advertisements" className="space-y-3">

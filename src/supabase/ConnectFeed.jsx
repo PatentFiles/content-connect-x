@@ -31,7 +31,7 @@ function FeedAvatar({url,name,small=false}){
  const displayName=typeof name==='string'&&name.trim()?name.trim():'Member';
  const size=small?'h-10 w-10':'h-12 w-12';
  return <span className={'grid shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--cc-surface-subtle)] text-[var(--cc-text-secondary)] ring-1 ring-[var(--cc-border)] '+size}>
-  {typeof url==='string'&&url.startsWith('https://')&&!failed
+  {typeof url==='string'&&(url.startsWith('https://')||/^\/demo-assets\/people\/demo-person-[a-z0-9-]+\.webp$/.test(url))&&!failed
    ?<img src={url} alt={displayName+' profile picture'} onError={()=>setFailed(true)} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover"/>
    :<span aria-hidden="true" className="text-base font-semibold uppercase">{displayName.slice(0,1)}</span>}
  </span>;

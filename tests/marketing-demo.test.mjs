@@ -6,11 +6,11 @@ import {startDemo,stopDemo,demoSnapshot,demoFunction,demoHostAction,demoQuote,is
 import {HOST_VENUE_IDS} from '../src/supabase/hostVenueCategories.mjs';
 import {AMENITY_IDS,ACCESSIBILITY_IDS} from '../supabase/functions/_shared/propertyFeatureCatalog.mjs';
 const reset=()=>{stopDemo();return startDemo('fixture-authorized-admin');};
-test('100 stable LA venues cover the supported taxonomy and requested category minimums',()=>{
- const a=createMarketingFixtures(),b=createMarketingFixtures();assert.deepEqual(a,b);assert.equal(a.properties.length,100);assert.equal(new Set(a.properties.map(p=>p.id)).size,100);assert.equal(new Set(a.properties.map(p=>p.title)).size,100);
- for(const [category,count]of Object.entries(CATEGORY_COUNTS)){assert.ok(HOST_VENUE_IDS.includes(category));assert.equal(a.properties.filter(p=>p.category===category).length,count);}
+test('42 stable LA venues, exactly three of each supported type',()=>{
+ const a=createMarketingFixtures(),b=createMarketingFixtures();assert.deepEqual(a,b);assert.equal(a.properties.length,42);assert.equal(new Set(a.properties.map(p=>p.id)).size,42);assert.equal(new Set(a.properties.map(p=>p.title)).size,42);
+ for(const [category,count]of Object.entries(CATEGORY_COUNTS)){assert.ok(HOST_VENUE_IDS.includes(category));assert.equal(count,3);assert.equal(a.properties.filter(p=>p.category===category).length,3);}
  for(const p of a.properties){assert.ok(p.approx_lat>33.85&&p.approx_lat<34.3);assert.ok(p.approx_lng>-118.85&&p.approx_lng<-118.05);assert.equal(p.state,'California');assert.equal(p.min_rental_hours,3);assert.ok(p.hourly_rate_cents>0);assert.equal(p.one_day_including_cleaning_cents,p.daily_rate_cents+p.cleaning_fee_cents);assert.ok(p.amenities.every(v=>AMENITY_IDS.includes(v)),p.id+' has unsupported amenities: '+p.amenities.filter(v=>!AMENITY_IDS.includes(v)));assert.ok(p.accessibility_features.every(v=>ACCESSIBILITY_IDS.includes(v)));}
- assert.equal(new Set(a.properties.map(p=>p.approx_lat+','+p.approx_lng)).size,100);
+ assert.equal(new Set(a.properties.map(p=>p.approx_lat+','+p.approx_lng)).size,42);
 });
 test('one shared identity graph populates people, projects, contracts and notifications',()=>{
  const d=createMarketingFixtures(),people=new Map(d.profiles.map(p=>[p.id,p])),places=new Map(d.properties.map(p=>[p.id,p]));
@@ -25,7 +25,7 @@ test('one shared identity graph populates people, projects, contracts and notifi
 test('approved image overrides propagate without replacing identity or property records',()=>{
  const assets={'demo-la-venue-001':{cover_url:'/demo-assets/properties/demo-la-venue-001.webp'},'demo-person-jade-ryder':{avatar_url:'/demo-assets/people/demo-person-jade-ryder.webp'}};
  const d=createMarketingFixtures(assets);assert.equal(d.bookings[0].cover_url,d.properties[0].cover_url);assert.equal(d.representation.avatar_url,d.agent.avatar_url);assert.equal(d.conversations[0].peer.avatar_url,d.agent.avatar_url);
- const manifest=marketingAssetManifest(d);assert.equal(manifest.length,176);assert.equal(manifest.filter(a=>a.status==='approved').length,2);assert.ok(manifest.every(a=>a.width>0&&a.height>0&&a.brief.length>30));
+ const manifest=marketingAssetManifest(d);assert.equal(manifest.length,118);assert.equal(manifest.filter(a=>a.status==='approved').length,2);assert.ok(manifest.every(a=>a.width>0&&a.height>0&&a.brief.length>30));
 });
 test('unknown demo calls never fall through to any live service and auth remains real',async()=>{
  let realCalls=0;const live={auth:{getSession:()=>({actual:true})},functions:{invoke:async()=>{realCalls++;return {data:{live:true},error:null};}},rpc:async()=>{realCalls++;return {data:{live:true},error:null};},from:()=>{realCalls++;throw Error('Unexpected live table read');},storage:{},channel:()=>{realCalls++;throw Error('Unexpected live channel');}};
@@ -52,9 +52,9 @@ test('quotes enforce minimum duration and capacity, and add the cleaning fee exa
  assert.throws(()=>demoQuote(p,{starts_at:start,ends_at:'2026-12-02T18:00:00Z',crew_size:999}),/capacity/);
  assert.throws(()=>demoQuote(p,{starts_at:start,ends_at:start}),/valid/);stopDemo();
 });
-test('map filtering stays within the selected area and does not mutate the canonical 100',()=>{
- const d=reset(),result=demoHostAction('browse',{categories:['private_beach']});assert.equal(result.items.length,4);assert.equal(d.properties.length,100);
- const r=demoHostAction('browse',{bounds:{west:-118.4,east:-118.2,south:34.05,north:34.16}});assert.ok(r.items.length>0&&r.items.length<100);assert.ok(r.items.every(p=>p.approx_lng>=-118.4&&p.approx_lng<=-118.2));stopDemo();
+test('map filtering stays within the selected area and does not mutate the canonical 42',()=>{
+ const d=reset(),result=demoHostAction('browse',{categories:['private_beach']});assert.equal(result.items.length,3);assert.equal(d.properties.length,42);
+ const r=demoHostAction('browse',{bounds:{west:-118.4,east:-118.2,south:34.05,north:34.16}});assert.ok(r.items.length>0&&r.items.length<42);assert.ok(r.items.every(p=>p.approx_lng>=-118.4&&p.approx_lng<=-118.2));stopDemo();
 });
 test('fictional verification does not claim a production approval or call an approval action',()=>{
  reset();const r=demoFunction('identity-verification',{action:'status'});assert.equal(r.demo,true);assert.equal(r.session.production_approved,false);assert.throws(()=>demoFunction('identity-verification',{action:'approve'}),/not available/);assert.throws(()=>demoFunction('ccx-integrations',{action:'signature_request'}),/not available/);stopDemo();

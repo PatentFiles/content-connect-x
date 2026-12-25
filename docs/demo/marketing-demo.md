@@ -2,9 +2,9 @@
 
 ## What this implementation changes
 
-Both applications use the same deterministic Los Angeles-area catalog and asset mapping. The normal page components render in both modes; the old separate `AdminDemoWorkspace` is no longer the application route for mock mode. Shared dashboard cards no longer have a decorative left stripe. Workspace width, internal gutters, responsive property search, the list/map split and mobile search disclosure have been refined.
+This Content Connect X catalog uses a reduced deterministic Los Angeles-area mock dataset; the separately maintained Host Connect X catalog must be synchronized before claiming cross-site parity. The normal page components render in both modes; the old separate `AdminDemoWorkspace` is no longer the application route for mock mode. Shared dashboard cards no longer have a decorative left stripe. Workspace width, internal gutters, responsive property search, the list/map split and mobile search disclosure have been refined.
 
-The dataset contains 100 venues, 34 fictional adults, 12 groups, 12 conversations, 12 collaborations, 8 sample contracts, 42 products, 6 historical testing examples and 24 notifications. Tommy Ryder is the recording persona and Jade Ryder is the fictional representative. Larger group member counts and profile-view totals are explicit aggregate demonstration values, not claims about real platform activity.
+The dataset contains 42 venues (three per type), 34 fictional adults, 12 groups, 12 conversations, 12 collaborations, 8 sample contracts, 42 products, 6 historical testing examples and 24 notifications. Tommy Ryder is the recording persona and Jade Ryder is the fictional representative. Larger group member counts and profile-view totals are explicit aggregate demonstration values, not claims about real platform activity.
 
 The fixed recording clock is November 25, 2026. Year in Review is **year to date**, not a completed future year. Prices are illustrative USD values, not researched market quotations. Venue locations are deliberately approximate and do not identify actual private properties. A 24-hour daily booking and its associated shorter production session are separate intervals.
 
@@ -12,7 +12,7 @@ The fixed recording clock is November 25, 2026. Year in Review is **year to date
 
 Sign in with an account that already has administrator access. Use the existing **Mock data** switch on each website. Its real administrator endpoint must authorize the session; this change does not add a query-string login bypass, grant administrator status, or bypass production admission.
 
-On Content Connect X, use the ordinary sidebar routes. On Host Connect X, use Explore spaces, the Host dashboard, My properties and booking screens. Both property browsers start from the same 100 IDs, names, coordinates, amenities, prices and photos. Select the same property title on each website for a comparison take.
+On Content Connect X, use the ordinary sidebar routes. On Host Connect X, use Explore spaces, the Host dashboard, My properties and booking screens. The Content Connect X mock browser has three venues for every one of its 14 property types. The retained listings keep their original IDs. The separate Host Connect X mock inventory is not included in this update.
 
 Preview changes are **local to that browser session**. A demo reservation, message, favorite or profile edit does not synchronize between separate websites or browser tabs. Toggle mock mode off and back on to restore the identical initial dataset before recording another take. Signing out, changing accounts or losing administrator authorization also clears demo state and temporary attachment URLs.
 
@@ -20,11 +20,11 @@ Keep the existing demo indicator visible. These people, inventory, signatures, t
 
 ## Image status: incomplete
 
-**No new realistic property photographs, generated adult portraits or product photographs have been installed in this change.** Until the approved asset mapping is populated, the interface deliberately uses existing category artwork, initials or product icons rather than unrelated real people's photographs, unstable random URLs or broken images.
+The 34 fictional profile thumbnails are installed; two studio accounts use original fictional studio marks. Property photo production is in progress. The current asset manifest and catalog-lock file track actual approved counts; the older validation snapshot records the previous release, not a fresh browser run.
 
-`asset-manifest.json` contains the complete handoff: 100 property cover images, 34 clearly adult fictional portraits and 42 neutral product images, with exact filenames, dimensions and individual generation briefs. There are **176 required primary images**. Additional gallery angles are optional.
+`asset-manifest.json` contains the complete handoff: 42 property cover images, 34 fictional profile thumbnails and 42 neutral product images, with exact filenames, dimensions and individual generation briefs. There are **118 catalog primary images**, of which 76 are profile and property thumbnails. Additional gallery angles are optional.
 
-Produce or obtain authorized images, inspect them, optimize them as WebP, and place them at the manifest paths under `public/demo-assets/`. Install the same property assets in both repositories. Each person's portrait must be the same wherever that ID appears. Portraits must be fictional or expressly authorized for the intended context, fully clothed and clearly adult. Do not assign an unrelated real person's face to a fictional adult-industry identity.
+Produce or obtain authorized images, inspect them, optimize them as WebP, and place them at the manifest paths under `public/demo-assets/`. Synchronize the same approved property assets into the other repository before cross-site recording. Each profile thumbnail must be the same wherever that ID appears. Studio thumbnails may be original fictional logos. Portraits must be fictional or expressly authorized for the intended context, fully clothed and clearly adult. Do not assign an unrelated real person's face to a fictional adult-industry identity.
 
 Add records to `src/demo/approvedAssets.json`, for example:
 
@@ -58,7 +58,7 @@ Demo messages, favorites, drafts and supported edits affect memory only. No data
 
 The new messenger uses the same two-pane desktop and single-pane mobile presentation for live and demo conversations. Local demo photo/video attachments support JPEG, PNG, WebP, MP4 and WebM with size limits and preview/removal controls. **Live media attachments remain capability-gated**: an existing backend must explicitly advertise and implement the private upload/register contract before that control enables in live mode. This change does not deploy that backend or a media-storage migration. Voice/video calling, real signatures, real payments, administrative approvals and unsupported host-management writes are not simulated as successful actions.
 
-The shared files are copied deliberately into two independent repositories; they are not a cross-origin runtime database. Keep these files synchronized:
+The shared files are maintained in two independent repositories; they are not a cross-origin runtime database. This reduced CCX catalog is a new version and the Host repository needs a separate synchronized update. Keep these files synchronized before cross-site recording:
 
 - `src/demo/marketingFixtures.mjs`, `demoRuntime.mjs`, `approvedAssets.json`
 - `src/supabase/MarketplaceExplore.jsx`, `hostVenueCategories.mjs`

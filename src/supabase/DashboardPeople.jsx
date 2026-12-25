@@ -7,7 +7,8 @@ import {supabase} from '@/api/supabaseClient';
 import {useRoleWorkspace} from './RoleWorkspaceContext';
 import {countryName} from './profileOptions';
 import {validateWorkLink,roleTitle} from './roleWorkspacePolicy.mjs';
-import {ChevronDown,ChevronUp,UserRound,MapPin,ShieldCheck} from 'lucide-react';
+import {ChevronDown,ChevronUp,UserRound} from 'lucide-react';
+import MemberDiscoveryCard from './MemberDiscoveryCard';
 async function directory(body){
  const {data,error}=await supabase.functions.invoke('directory',{body});
  if(error||data?.error)throw Error(data?.error||'Profiles are currently unavailable.');
@@ -44,7 +45,7 @@ export default function DashboardPeople({widget,profile,onNavigate}){
   }).catch(e=>{if(request===selection.current)setDetailError(e.message);});
   return()=>{selection.current++;element?.close();};
  },[selected]);
- const visible=expanded?people.slice(0,12):people.slice(0,1);
+ const visible=expanded?people.slice(0,12):people.slice(0,3);
  if(needsLocation)return <div className="rounded-xl border border-[var(--cc-border)] p-3 text-sm"><p className="font-medium">Show nearby professionals</p><button type="button" onClick={()=>onNavigate('profile')} className="mt-3 min-h-11 text-[var(--cc-link)] underline">Set profile location</button></div>;
  if(loading)return <div className="animate-pulse space-y-2" role="status" aria-label="Loading featured profiles"><div className="h-40 rounded-xl bg-[var(--cc-surface-subtle)]"/><div className="h-5 w-2/3 rounded bg-[var(--cc-surface-subtle)]"/></div>;
  if(error)return <div role="alert" className="rounded-xl border p-3 text-sm"><p>Featured profiles are unavailable.</p><button type="button" className="mt-2 min-h-11 underline" onClick={()=>setRetry(v=>v+1)}>Try again</button></div>;
@@ -52,23 +53,14 @@ export default function DashboardPeople({widget,profile,onNavigate}){
   {!people.length&&<button type="button" onClick={()=>onNavigate('directory')} className="flex min-h-52 w-full flex-col items-center justify-center gap-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-subtle)] p-4 text-center text-sm">
    <UserRound size={42} color="currentColor"/><strong>Explore {widget.title.toLowerCase()}</strong><span className="text-xs text-[var(--cc-text-secondary)]">Browse profiles</span>
   </button>}
-  {visible.map(person=><button key={person.id} type="button" data-featured-profile={person.id}
-    className="ccx-person-preview relative block w-full overflow-hidden rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-subtle)] p-0 text-left"
-    style={{display:'block'}} onClick={()=>setSelected(person)} aria-label={'Open '+person.display_name+' profile'}>
-    <div className="relative h-44 w-full overflow-hidden bg-[var(--cc-surface-hover)]">
-     {person.avatar_url?<img src={person.avatar_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover"/>:<div className="flex h-full items-center justify-center"><span className="text-6xl font-semibold text-[var(--cc-text-secondary)]">{(person.display_name||'?').slice(0,1)}</span></div>}
-     <span className="absolute bottom-2 left-2 rounded-lg bg-black/70 px-2 py-1 text-xs font-medium text-white">18+ verified</span>
-    </div>
-    <div className="space-y-1 px-3 py-3">
-     <strong className="block break-words text-base">{person.display_name}</strong>
-     <span className="block text-xs text-[var(--cc-text-secondary)]">{roleTitle(person.role_type)}</span>
-     <span className="flex items-start gap-1 text-xs text-[var(--cc-text-secondary)]"><MapPin size={13} className="mt-0.5 shrink-0"/>{[person.city,person.state,person.country].filter(Boolean).join(', ')||'Location not listed'}</span>
-     <span className="flex items-center gap-1 text-xs text-[var(--cc-text-secondary)]"><ShieldCheck size={13}/>Age: 18+ verified</span>
-    </div>
-   </button>)}
-  {people.length>1&&<button type="button" className="ccx-secondary flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} aria-label={expanded?'Collapse '+widget.title:'Expand '+widget.title}>
+  {visible.length>0&&<div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-3" data-dashboard-people-grid="true">
+   {visible.map(person=><div key={person.id} className="min-w-0" data-featured-profile={person.id}>
+    <MemberDiscoveryCard person={{...person,profile_age:undefined}} canFavorite={false} onClick={()=>setSelected(person)}/>
+   </div>)}
+  </div>}
+  {people.length>3&&<button type="button" className="ccx-secondary flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} aria-label={expanded?'Collapse '+widget.title:'Expand '+widget.title}>
    {expanded?<ChevronUp size={16}/>:<ChevronDown size={16}/>}
-   {expanded?'Show one profile':`Expand · view ${people.length} profiles`}
+   {expanded?'Show three profiles':`Expand · view ${people.length} profiles`}
   </button>}
   <button type="button" className="min-h-11 w-full text-sm font-medium text-[var(--cc-link)] underline" onClick={()=>onNavigate('directory')}>See all {widget.title.toLowerCase()}</button>
   {selected&&<dialog ref={dialog} className="ccx-profile-dialog" aria-labelledby="ccx-profile-heading" onCancel={()=>setSelected(null)} onClose={()=>setSelected(null)}>
