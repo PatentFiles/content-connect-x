@@ -12,7 +12,7 @@
     "provenance": {
       "kind": "generated-fictional",
       "rights_confirmed": true,
-      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+      "notes": "Original generated fictional adult profile portrait, role-specific, fully clothed, visually inspected; not based on a real person."
     }
   },
   "demo-person-avery-lane": {
@@ -68,7 +68,7 @@
     "provenance": {
       "kind": "generated-fictional",
       "rights_confirmed": true,
-      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+      "notes": "Original generated fictional adult profile portrait, role-specific, fully clothed, visually inspected; not based on a real person."
     }
   },
   "demo-person-blake-rowan": {
@@ -76,7 +76,7 @@
     "provenance": {
       "kind": "generated-fictional",
       "rights_confirmed": true,
-      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+      "notes": "Original generated fictional adult profile portrait, role-specific, fully clothed, visually inspected; not based on a real person."
     }
   },
   "demo-person-ellis-quinn": {
@@ -100,7 +100,7 @@
     "provenance": {
       "kind": "generated-fictional",
       "rights_confirmed": true,
-      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+      "notes": "Original generated fictional studio brand logo, visually inspected."
     }
   },
   "demo-person-casey-hart": {
@@ -108,7 +108,7 @@
     "provenance": {
       "kind": "generated-fictional",
       "rights_confirmed": true,
-      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+      "notes": "Original generated fictional adult profile portrait, role-specific, fully clothed, visually inspected; not based on a real person."
     }
   },
   "demo-person-skyler-west": {
@@ -132,7 +132,7 @@
     "provenance": {
       "kind": "generated-fictional",
       "rights_confirmed": true,
-      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+      "notes": "Original generated fictional adult profile portrait, role-specific, fully clothed, visually inspected; not based on a real person."
     }
   },
   "demo-person-taylor-lane": {
@@ -237,6 +237,38 @@
       "kind": "generated-fictional",
       "rights_confirmed": true,
       "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-isla-quinn": {
+    "avatar_url": "/demo-assets/people/demo-person-isla-quinn.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional studio brand logo, visually inspected."
+    }
+  },
+  "demo-person-owen-chase": {
+    "avatar_url": "/demo-assets/people/demo-person-owen-chase.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult profile portrait, role-specific, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-naomi-ellis": {
+    "avatar_url": "/demo-assets/people/demo-person-naomi-ellis.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult profile portrait, role-specific, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-leo-marlow": {
+    "avatar_url": "/demo-assets/people/demo-person-leo-marlow.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult profile portrait, role-specific, fully clothed, visually inspected; not based on a real person."
     }
   }
 }
