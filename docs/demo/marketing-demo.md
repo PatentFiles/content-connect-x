@@ -18,9 +18,9 @@ Preview changes are **local to that browser session**. A demo reservation, messa
 
 Keep the existing demo indicator visible. These people, inventory, signatures, testing examples and verification results must not be represented as genuine customer activity.
 
-## Image status: incomplete
+## Image status: profile and property thumbnails complete
 
-The 34 fictional profile thumbnails are installed; two studio accounts use original fictional studio marks. Property photo production is in progress. The current asset manifest and catalog-lock file track actual approved counts; the older validation snapshot records the previous release, not a fresh browser run.
+The 34 fictional profile thumbnails are installed; two studio accounts use original fictional studio marks. All 42 fictional property thumbnails and the 34 profile thumbnails have been installed. Product thumbnails (42) are intentionally outside this update. The current asset manifest and catalog-lock file track actual approved counts; the older validation snapshot records the previous release, not a fresh browser run.
 
 `asset-manifest.json` contains the complete handoff: 42 property cover images, 34 fictional profile thumbnails and 42 neutral product images, with exact filenames, dimensions and individual generation briefs. There are **118 catalog primary images**, of which 76 are profile and property thumbnails. Additional gallery angles are optional.
 
