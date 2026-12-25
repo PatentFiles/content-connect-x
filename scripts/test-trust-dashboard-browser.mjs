@@ -60,7 +60,7 @@ window.__errors=[];window.addEventListener('error',e=>window.__errors.push(e.mes
 window.__catalogCount=widgetsForRole('creator').length;
 document.documentElement.dataset.ccxAppearance=location.pathname.startsWith('/trust')?'public':'workspace';
 const profile={id:'00000000-0000-4000-8000-000000000001',role_type:'creator',display_name:'Synthetic dashboard',city:'Phoenix',country:'US'};
-createRoot(document.getElementById('fixture-root')).render(<PrivacyBoundary><TrustSite><div className="ccx-original-shell"><main style={{padding:24,maxWidth:1100,margin:'auto'}}><Dashboard profile={profile} onNavigate={tab=>window.__navigation=tab}/></main></div></TrustSite></PrivacyBoundary>);
+createRoot(document.getElementById('fixture-root')).render(<PrivacyBoundary><TrustSite><div className="ccx-original-shell"><main style={{padding:24,maxWidth:1100,margin:'auto'}}><Dashboard profile={profile} paid={true} onNavigate={tab=>window.__navigation=tab}/></main></div></TrustSite></PrivacyBoundary>);
 `;
 try{
  const templatePath=path.join(folder,'template.html');await createControlFixture(templatePath);
@@ -97,15 +97,15 @@ try{
  assert.equal(await run(()=>!!document.querySelector('aside[aria-label="Customizable dashboard cards and sponsored advertisements"]')),true);
  assert.equal(await run(()=>window.__db.calls.some(c=>c.name==='directory')),false);
  await click('Customize Dashboard');await wait(()=>document.querySelectorAll('.ccx-catalog-option').length===window.__catalogCount);
- await selectClick('[aria-label="Add Featured creators"]');await wait(()=>!!document.querySelector('.ccx-person-preview'));
+ await selectClick('[aria-label="Add Featured creators"]');await wait(()=>!!document.querySelector('[data-dashboard-people-grid] [data-featured-profile]'));
  await click('Save dashboard');await hasText('Dashboard saved');
  assert.deepEqual(await run(()=>window.__db.layout),[{id:'connections',width:'normal'},{id:'unread_messages',width:'normal'},{id:'upcoming',width:'normal'},{id:'featured_creators',width:'normal'}]);
- await selectClick('.ccx-person-preview');await wait(()=>document.querySelector('dialog[open]')?.textContent.includes('Synthetic professional biography'));
+ await selectClick("[data-featured-profile] button[aria-label^='View profile of ']");await wait(()=>document.querySelector('dialog[open]')?.textContent.includes('Synthetic professional biography'));
  await wait(()=>document.querySelector('.ccx-profile-links a')?.textContent==='Website');
  assert.equal(await run(()=>!!document.querySelector('a[href^="javascript:"]')),false);await click('Close');
- await run(()=>{window.__db.allowProfile=false;});await selectClick('.ccx-person-preview');await hasText('no longer available');await click('Close');
- await visit('/dashboard');await wait(()=>!!document.querySelector('.ccx-person-preview'));
- assert.equal(await run(()=>document.querySelectorAll('.ccx-dashboard-card').length),4);await noErrors();await screenshot('dashboard-professionals.png');
+ await run(()=>{window.__db.allowProfile=false;});await selectClick("[data-featured-profile] button[aria-label^='View profile of ']");await hasText('no longer available');await click('Close');
+ await visit('/dashboard');await wait(()=>!!document.querySelector('[data-dashboard-people-grid] [data-featured-profile]'));
+ assert.equal(await run(()=>document.querySelectorAll('.ccx-dashboard-card').length),3);assert.equal(await run(()=>document.querySelectorAll('[data-dashboard-people-grid]').length),1);assert.equal(await run(()=>!!document.querySelector('[data-featured-profile] [data-profile-photo-square]')),true);await noErrors();await screenshot('dashboard-professionals.png');
  await click('Customize Dashboard');await click('Clear dashboard');await click('Save dashboard');await hasText('Feed');
  await visit('/dashboard?failLoad=1');await hasText('Synthetic load unavailable');
  assert.equal(await run(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Customize Dashboard').disabled),true);
