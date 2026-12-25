@@ -115,7 +115,7 @@ export default function PassClearanceHub({isAdmin=false}){
     {clearance?.status==='current'&&<p className="text-xs text-[var(--cc-text-secondary)]">Valid until {new Date(clearance.expires_at).toLocaleDateString()} · {clearance.source==='pass'?'PASS':'Independently reviewed provider'}</p>}
     <p className="text-xs text-[var(--cc-text-secondary)]">This is work availability only, not a clinical test result or a medical diagnosis.</p>
    </div>
-   <div className="flex flex-wrap justify-center gap-2">
+   <div className="ccx-action-row flex flex-wrap justify-center gap-2">
     <button className={button} disabled={busy} onClick={()=>execute('pass_link',{allow_status_sync:true})}>Consent to future PASS linking</button>
     <button className="ccx-secondary rounded-xl px-4 py-2.5 text-sm" disabled={busy} onClick={()=>execute('pass_disconnect',{},'PASS linking consent withdrawn.')}>Disconnect</button>
    </div>
@@ -147,7 +147,7 @@ export default function PassClearanceHub({isAdmin=false}){
       <button className={ghostBtn} disabled={busy} onClick={()=>{setDateFilter({from:'',to:''});setWeekdaySearch('');}}>Reset</button>
      </div>
     </div>
-    <div className="flex flex-wrap justify-center gap-2">
+    <div className="ccx-action-row flex flex-wrap justify-center gap-2">
      {quickFilters.map(f=><button key={f.label} className={ghostBtn} style={{borderColor:(dateFilter.from===f.from&&dateFilter.to===f.to)?'var(--cc-blue)':'var(--cc-border)'}} onClick={()=>setDateFilter({from:f.from,to:f.to})}><Calendar size={12} className="inline mr-1"/>{f.label}</button>)}
     </div>
     {filteredHistory.length===0&&<div className="rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-subtle)] p-4 text-center"><p className="text-sm text-[var(--cc-text-secondary)]">{history.length===0?'No testing history records found.':'No records match your weekday search.'}</p></div>}
@@ -186,7 +186,7 @@ export default function PassClearanceHub({isAdmin=false}){
     </select>
    </label>
    {!collaborations.length&&<p className="text-xs text-[var(--cc-text-secondary)]">Your collaborations will appear here once you join or create a production team.</p>}
-   <div className="flex flex-wrap justify-center gap-2">
+   <div className="ccx-action-row flex flex-wrap justify-center gap-2">
     <button className={button} disabled={busy||!collab} onClick={async()=>{const r=await execute('pass_share',{collaboration_id:collab,allow_binary_clearance_share:true},'You opted in to sharing work-clearance status.');if(r)await collaborationStatus();}}>Share my status</button>
     <button className="ccx-secondary rounded-xl px-4 py-2.5 text-sm" disabled={busy||!collab} onClick={async()=>{const r=await execute('pass_revoke',{collaboration_id:collab},'Work-clearance sharing withdrawn.');if(r)await collaborationStatus();}}>Withdraw sharing</button>
     <button className="ccx-secondary inline-flex gap-2 items-center rounded-xl px-4 py-2.5 text-sm" disabled={busy||!collab} onClick={collaborationStatus}><RefreshCw size={16}/>Refresh all status</button>
