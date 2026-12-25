@@ -3,7 +3,9 @@
  */
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {liveSupabase} from '@/api/supabaseClient';
-import assets from '../demo/approvedAssets.json';
+import sharedAssets from '../demo/approvedAssets.json';
+import shopAndCoverAssets from '../demo/ccxOnlyAssets.json';
+const assets={...sharedAssets,...shopAndCoverAssets};
 import {startDemo,stopDemo,demoSnapshot,subscribeDemo,demoOwner} from '../demo/demoRuntime.mjs';
 export function useAdminDemo(userId,allowed){
  const [record,setRecord]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');

@@ -77,3 +77,18 @@ test('fictional creator profiles carry explicit diverse orientations and square 
  reset();const g=demoFunction('directory',{role:'creator',orientation:'gay'});assert.ok(g.results.length>0&&g.results.every(p=>p.sexual_orientation==='gay'));stopDemo();
  const card=fs.readFileSync('src/supabase/MemberDiscoveryCard.jsx','utf8');assert.match(card,/data-profile-photo-square="true"/);assert.match(card,/aspect-square/);assert.doesNotMatch(card,/relative h-64/);
 });
+
+test('CCX-only product photography and Tommy cover preserve the shared property catalog',()=>{
+ const shared=JSON.parse(fs.readFileSync('src/demo/approvedAssets.json','utf8'));
+ const ccxOnly=JSON.parse(fs.readFileSync('src/demo/ccxOnlyAssets.json','utf8'));
+ const before=createMarketingFixtures(shared),after=createMarketingFixtures({...shared,...ccxOnly});
+ assert.deepEqual(after.properties,before.properties);
+ assert.equal(after.self.avatar_url,before.self.avatar_url);
+ assert.equal(after.self.cover_url,'/demo-assets/people/demo-person-tommy-ryder-cover.webp');
+ assert.equal(after.products.length,42);
+ assert.equal(new Set(after.products.map(p=>p.image_url)).size,42);
+ for(const product of after.products){assert.equal(product.image_url,'/demo-assets/products/'+product.id+'.webp');assert.ok(fs.statSync('public'+product.image_url).size>1000);assert.equal(ccxOnly[product.id].provenance.rights_confirmed,true);assert.equal(product.purchase_url,null);}
+ assert.ok(fs.statSync('public'+after.self.cover_url).size>1000);
+ startDemo('fixture-authorized-admin',{...shared,...ccxOnly});assert.equal(demoFunction('directory',{action:'my_public_profile'}).item.cover_url,after.self.cover_url);
+ assert.ok(demoFunction('shop-directory',{action:'list'}).items.every(item=>item.image_url&&item.demo));stopDemo();
+});

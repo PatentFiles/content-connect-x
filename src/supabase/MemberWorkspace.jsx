@@ -8,7 +8,7 @@ import {isModuleEnabled} from './featureModules.mjs';
 import MemberPicker from './MemberPicker';
 import CollaborationHub from './CollaborationHub';
 import ModuleAccessBoundary from './ModuleAccessBoundary';
-import {IntroInbox,IntroThread} from './FriendMessaging';
+import {IntroInbox} from './FriendMessaging';
 import AdminTrustInbox from './AdminTrustInbox';
 import {useRoleWorkspace} from './RoleWorkspaceContext';
 const panel='ccx-surface p-4';
@@ -44,11 +44,13 @@ export default function MemberWorkspace({user,flags={},paid=false,initialSection
   return data;
  },[]);
  const loadNames=useCallback(async(ids)=>{
-  const unique=[...new Set(ids.filter(id=>id&&id!==user.id))].slice(0,100);if(!unique.length)return;
-  const {data,error:failure}=await supabase.functions.invoke('directory',{body:{ids:unique}});
-  if(!mounted.current||failure||data?.error)return;
-  setPeople(old=>({...old,...Object.fromEntries((data?.results||[]).map(p=>[p.id,p.display_name]))}));
-  setPeopleRecords(old=>({...old,...Object.fromEntries((data?.results||[]).map(p=>[p.id,p]))}));
+  const unique=[...new Set(ids.filter(id=>id&&id!==user.id))];if(!unique.length)return;
+  for(let offset=0;offset<unique.length;offset+=100){
+   const {data,error:failure}=await supabase.functions.invoke('directory',{body:{ids:unique.slice(offset,offset+100)}});
+   if(!mounted.current||failure||data?.error)return;
+   setPeople(old=>({...old,...Object.fromEntries((data?.results||[]).map(p=>[p.id,p.display_name]))}));
+   setPeopleRecords(old=>({...old,...Object.fromEntries((data?.results||[]).map(p=>[p.id,p]))}));
+  }
  },[user.id]);
  const refresh=useCallback(async(wanted=currentSection.current)=>{
   const version=++listVersion.current;setWorking(true);setError('');
@@ -137,9 +139,17 @@ export default function MemberWorkspace({user,flags={},paid=false,initialSection
   <ModuleAccessBoundary tab={section} flags={flags} onNavigate={workspace.onNavigate}>
   {section==='collaborations'&&<CollaborationHub user={user} onNavigate={goTo} initialTargetId={typeof window!=='undefined'?window.history.state?.memberContext?.targetUserId||'':''}/>}
   {section==='invitations'&&<div className="space-y-2">{items.map(item=><article className={panel} key={item.id}><p>{item.title||'Production collaboration invitation'}</p><p className={'text-xs '+muted}>{item.status} · {new Date(item.created_at).toLocaleString()}</p>{item.status==='pending'&&<div className="ccx-action-row mt-3 flex gap-2"><button type="button" className={button} disabled={working} onClick={()=>mutate('respond_invitation',{invitation_id:item.id,status:'accepted'},'Invitation accepted.')}>Accept</button><button type="button" className="rounded-md bg-red-700 px-3 py-2 text-sm text-white" disabled={working} onClick={()=>mutate('respond_invitation',{invitation_id:item.id,status:'declined'},'Invitation declined.')}>Decline</button></div>}</article>)}{!items.length&&!working&&<div className={panel}>No invitations.</div>}</div>}
-  {section==='connections'&&<div className="grid gap-4 md:grid-cols-2"><div className={panel+' space-y-3'}><h3 className="font-semibold">Add a friend</h3><p className={'text-sm '+muted}>Send an introduction first. When the other member replies, you can request friendship.</p><MemberPicker value={target} onChange={selectMember} excludeIds={[user.id]} disabled={working}/><button type="button" className={button} disabled={working||!target} onClick={async()=>{const result=await mutate('request_connection',{target_user_id:target},'Friend request sent.');if(result)setTarget('');}}>Send friend request</button></div><div className={panel+' space-y-3'}><h3 className="font-semibold">Friends</h3><button type="button" className="text-sm text-[var(--cc-text-secondary)] underline" onClick={()=>goTo('notifications')}>View invitations and friend requests in Notifications</button>{items.filter(item=>['accepted','pending'].includes(item.status)).map(item=>{const other=item.requester_id===user.id?item.recipient_id:item.requester_id;return <article key={item.id} className="border-b border-[var(--cc-border)] pb-3"><div className="flex items-center gap-3"><PersonAvatar person={peopleRecords[other]} name={name(other)}/><div><p className="text-sm font-semibold">{name(other)}{Number.isFinite(peopleRecords[other]?.profile_age)?", "+peopleRecords[other].profile_age:''}</p><p className="text-xs capitalize text-[var(--cc-text-secondary)]">{peopleRecords[other]?.role_type?.replaceAll('_',' ')}{peopleRecords[other]?.city?' · '+peopleRecords[other].city:''}</p></div></div><p className={'text-xs '+muted}>{item.status} · {item.requester_id===user.id?'Outgoing':'Incoming'} · {new Date(item.requested_at).toLocaleDateString()}</p>{item.recipient_id===user.id&&item.status==='pending'&&<div className="ccx-action-row mt-2 flex gap-2"><button type="button" className={button} disabled={working} onClick={()=>mutate('respond_connection',{request_id:item.id,status:'accepted'},'Friend request accepted.')}>Accept</button><button type="button" className="rounded-md bg-red-700 px-3 py-2 text-sm text-white" disabled={working} onClick={()=>mutate('respond_connection',{request_id:item.id,status:'declined'},'Request declined.')}>Decline</button></div>}{item.status==='accepted'&&<button type="button" className="mt-2 text-sm text-[var(--cc-text-secondary)]" onClick={()=>{goTo('messages',{targetUserId:other});}}>Message</button>}</article>;})}{!items.length&&!working&&<p className={'text-sm '+muted}>No friends or requests yet.</p>}</div></div>}
-  {section==='connections'&&<IntroInbox userId={user.id}/>}
-  {section==='connections'&&target&&<IntroThread peerId={target} userId={user.id}/>}
+  {section==='connections'&&<section aria-label="Accepted friends" className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{items.filter(item=>item.status==='accepted').length} friends</p><button type="button" className="text-sm text-[var(--cc-link)] underline" onClick={()=>goTo('notifications')}>Friend requests</button></div>
+    <div data-friends-grid="true" className="grid grid-cols-2 gap-3 min-[540px]:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+      {items.filter(item=>item.status==='accepted').map(item=>{const other=item.requester_id===user.id?item.recipient_id:item.requester_id;const person=peopleRecords[other];const label=name(other);return <article key={item.id} data-friend-card={other} className="ccx-surface flex min-w-0 flex-col items-center gap-2 rounded-xl p-3 text-center">
+        <PersonAvatar person={person} name={label} size={76}/><div className="min-w-0 w-full"><p className="truncate text-sm font-semibold" title={label}>{label}</p>{person?.role_type&&<p className="truncate text-xs capitalize text-[var(--cc-text-secondary)]">{person.role_type.replaceAll('_',' ')}</p>}{person?.city&&<p className="truncate text-xs text-[var(--cc-text-secondary)]">{person.city}</p>}</div>
+        {paid&&<button type="button" className="mt-auto text-xs font-medium text-[var(--cc-link)] underline" onClick={()=>goTo('messages',{targetUserId:other})}>Message</button>}
+      </article>;})}
+    </div>
+    {!items.some(item=>item.status==='accepted')&&!working&&<p className={panel+' text-center text-sm '+muted}>No accepted friends yet. Find new connections in Discovery.</p>}
+  </section>}
+  {section==='messages'&&paid&&<IntroInbox userId={user.id}/>}
   {section==='messages'&&workspace.isAdmin&&<div className="flex flex-wrap gap-2" role="group" aria-label="Administrator messaging areas">
    <button type="button" className={adminMessagesView==='requests'?'ccx-primary rounded-xl px-4 py-2.5 text-sm':'ccx-secondary rounded-xl px-4 py-2.5 text-sm'} aria-pressed={adminMessagesView==='requests'} onClick={()=>setAdminMessagesView('requests')}>Footer requests & support inbox</button>
    <button type="button" className={adminMessagesView==='chats'?'ccx-primary rounded-xl px-4 py-2.5 text-sm':'ccx-secondary rounded-xl px-4 py-2.5 text-sm'} aria-pressed={adminMessagesView==='chats'} onClick={()=>setAdminMessagesView('chats')}>Personal and group messages</button>

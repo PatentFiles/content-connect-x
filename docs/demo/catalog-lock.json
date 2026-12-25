@@ -25,10 +25,10 @@
   "contract_count": 8,
   "conversation_count": 12,
   "notification_count": 24,
-  "asset_count": 118,
-  "approved_images": 76,
-  "missing_images": 42,
+  "asset_count": 119,
+  "approved_images": 119,
+  "missing_images": 0,
   "invalid_assets": [],
   "catalog_sha256": "8877f5c5041738a555125bf39f25543b8a78f0bd40a488fcc24b35d6fd5dd3b3",
-  "people_sha256": "0229f089fabc4675117a21f7a7e68954bb4332f24d0d4f04687d743cfafdc8ba"
+  "people_sha256": "fcdaf24717f39a045a0bacd6a4445919338a07fe1afde0f55c289da297b73d11"
 }

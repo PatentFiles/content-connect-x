@@ -8,9 +8,12 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {createMarketingFixtures,marketingAssetManifest,DEMO_VERSION,DEMO_CLOCK,CATEGORY_COUNTS} from '../src/demo/marketingFixtures.mjs';
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
-const approved=JSON.parse(fs.readFileSync('src/demo/approvedAssets.json','utf8'));
+const shared=JSON.parse(fs.readFileSync('src/demo/approvedAssets.json','utf8'));
+const supplement=JSON.parse(fs.readFileSync('src/demo/ccxOnlyAssets.json','utf8'));
+const approved={...shared,...supplement};
 const data=createMarketingFixtures(approved),manifest=marketingAssetManifest(data);
 const invalid=[];
+if(data.self.cover_url)manifest.push({entity_id:data.self.id,path:data.self.cover_url,width:1500,height:500,status:'approved',brief:'Original photorealistic fictional creator portfolio cover, scenic California coastal photography, separately generated and visually inspected.'});
 for(const [entity,asset]of Object.entries(approved)){
  if(!manifest.some(x=>x.entity_id===entity))invalid.push(entity+': unknown fixture ID');
  for(const url of [asset.cover_url,asset.avatar_url,asset.image_url,...(asset.gallery||[])].filter(Boolean)){

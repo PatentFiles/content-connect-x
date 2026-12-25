@@ -57,7 +57,7 @@ import TrustSite from './src/supabase/TrustSite.jsx';
 import PrivacyBoundary from './src/supabase/SessionPrivacyBoundary.jsx';
 import {widgetsForRole} from './src/supabase/dashboardWidgets.mjs';
 window.__errors=[];window.addEventListener('error',e=>window.__errors.push(e.message));window.addEventListener('unhandledrejection',e=>window.__errors.push(String(e.reason)));
-window.__catalogCount=widgetsForRole('creator').length;
+window.__catalogCount=widgetsForRole('creator').filter(w=>w.kind!=='people').length;
 document.documentElement.dataset.ccxAppearance=location.pathname.startsWith('/trust')?'public':'workspace';
 const profile={id:'00000000-0000-4000-8000-000000000001',role_type:'creator',display_name:'Synthetic dashboard',city:'Phoenix',country:'US'};
 createRoot(document.getElementById('fixture-root')).render(<PrivacyBoundary><TrustSite><div className="ccx-original-shell"><main style={{padding:24,maxWidth:1100,margin:'auto'}}><Dashboard profile={profile} paid={true} onNavigate={tab=>window.__navigation=tab}/></main></div></TrustSite></PrivacyBoundary>);
@@ -97,15 +97,17 @@ try{
  assert.equal(await run(()=>!!document.querySelector('aside[aria-label="Customizable dashboard cards and sponsored advertisements"]')),true);
  assert.equal(await run(()=>window.__db.calls.some(c=>c.name==='directory')),false);
  await click('Customize Dashboard');await wait(()=>document.querySelectorAll('.ccx-catalog-option').length===window.__catalogCount);
- await selectClick('[aria-label="Add Featured creators"]');await wait(()=>!!document.querySelector('[data-dashboard-people-grid] [data-featured-profile]'));
+ assert.equal(await run(()=>!!document.querySelector('[aria-label="Add Featured creators"]')),false);
+ await selectClick('[aria-label="Add Favorites"]');await wait(()=>!!document.querySelector('.ccx-dashboard-card[aria-label="Favorites"]'));
  await click('Save dashboard');await hasText('Dashboard saved');
- assert.deepEqual(await run(()=>window.__db.layout),[{id:'connections',width:'normal'},{id:'unread_messages',width:'normal'},{id:'upcoming',width:'normal'},{id:'featured_creators',width:'normal'}]);
- await selectClick("[data-featured-profile] button[aria-label^='View profile of ']");await wait(()=>document.querySelector('dialog[open]')?.textContent.includes('Synthetic professional biography'));
- await wait(()=>document.querySelector('.ccx-profile-links a')?.textContent==='Website');
- assert.equal(await run(()=>!!document.querySelector('a[href^="javascript:"]')),false);await click('Close');
- await run(()=>{window.__db.allowProfile=false;});await selectClick("[data-featured-profile] button[aria-label^='View profile of ']");await hasText('no longer available');await click('Close');
- await visit('/dashboard');await wait(()=>!!document.querySelector('[data-dashboard-people-grid] [data-featured-profile]'));
- assert.equal(await run(()=>document.querySelectorAll('.ccx-dashboard-card').length),3);assert.equal(await run(()=>document.querySelectorAll('[data-dashboard-people-grid]').length),1);assert.equal(await run(()=>!!document.querySelector('[data-featured-profile] [data-profile-photo-square]')),true);await noErrors();await screenshot('dashboard-professionals.png');
+ assert.deepEqual(await run(()=>window.__db.layout),[{id:'connections',width:'normal'},{id:'unread_messages',width:'normal'},{id:'upcoming',width:'normal'},{id:'favorites',width:'normal'}]);
+ // Legacy featured-profile settings must not obstruct the feed or trigger a directory fetch.
+ await run(()=>{const layout=[{id:'featured_creators',width:'normal'},{id:'favorites',width:'normal'}];sessionStorage.setItem('fixture-layout',JSON.stringify(layout));});
+ await visit('/dashboard');await wait(()=>!!document.querySelector('.ccx-dashboard-card[aria-label="Favorites"]'));
+ assert.equal(await run(()=>!!document.querySelector('[data-connect-feed]')),true);
+ assert.equal(await run(()=>!!document.querySelector('[data-dashboard-people-grid]')),false);
+ assert.equal(await run(()=>window.__db.calls.some(c=>c.name==='directory')),false);
+ await noErrors();await screenshot('dashboard-feed.png');
  await click('Customize Dashboard');await click('Clear dashboard');await click('Save dashboard');await hasText('Feed');
  await visit('/dashboard?failLoad=1');await hasText('Synthetic load unavailable');
  assert.equal(await run(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Customize Dashboard').disabled),true);
@@ -141,7 +143,7 @@ try{
  await run(()=>window.__signOut());await wait(()=>!document.body.innerText.includes('private-case-fixture'));await click('Load review queue');await hasText('Staff MFA required');
  await page('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await visit('/trust/anti-trafficking');
  assert.equal(await run(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true,'No mobile horizontal overflow');await noErrors();await screenshot('trust-mobile.png');
- console.log('PASS real-browser feed-focused dashboards, four-widget banner, preserved layouts, full picker, profile reauthorization, failed-load UX, cookie persistence/rejection, closed intake, success/error receipts, staff logout clearing and mobile footer. Synthetic fixtures only.');
+ console.log('PASS real-browser feed-focused dashboards, four-widget banner, preserved layouts, full picker, legacy featured-widget suppression, failed-load UX, cookie persistence/rejection, closed intake, success/error receipts, staff logout clearing and mobile footer. Synthetic fixtures only.');
 }finally{
  socket?.close();browser?.kill('SIGTERM');
  if(server)await new Promise(resolve=>server.close(resolve));

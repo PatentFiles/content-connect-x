@@ -1,0 +1,347 @@
+{
+  "demo-product-lingerie-1": {
+    "image_url": "/demo-assets/products/demo-product-lingerie-1.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lingerie-2": {
+    "image_url": "/demo-assets/products/demo-product-lingerie-2.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lingerie-3": {
+    "image_url": "/demo-assets/products/demo-product-lingerie-3.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lingerie-4": {
+    "image_url": "/demo-assets/products/demo-product-lingerie-4.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lingerie-5": {
+    "image_url": "/demo-assets/products/demo-product-lingerie-5.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lingerie-6": {
+    "image_url": "/demo-assets/products/demo-product-lingerie-6.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lubricants-1": {
+    "image_url": "/demo-assets/products/demo-product-lubricants-1.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lubricants-2": {
+    "image_url": "/demo-assets/products/demo-product-lubricants-2.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lubricants-3": {
+    "image_url": "/demo-assets/products/demo-product-lubricants-3.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lubricants-4": {
+    "image_url": "/demo-assets/products/demo-product-lubricants-4.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lubricants-5": {
+    "image_url": "/demo-assets/products/demo-product-lubricants-5.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-lubricants-6": {
+    "image_url": "/demo-assets/products/demo-product-lubricants-6.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-dildos-1": {
+    "image_url": "/demo-assets/products/demo-product-dildos-1.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-dildos-2": {
+    "image_url": "/demo-assets/products/demo-product-dildos-2.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-dildos-3": {
+    "image_url": "/demo-assets/products/demo-product-dildos-3.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-dildos-4": {
+    "image_url": "/demo-assets/products/demo-product-dildos-4.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-dildos-5": {
+    "image_url": "/demo-assets/products/demo-product-dildos-5.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-dildos-6": {
+    "image_url": "/demo-assets/products/demo-product-dildos-6.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-vibrators-1": {
+    "image_url": "/demo-assets/products/demo-product-vibrators-1.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-vibrators-2": {
+    "image_url": "/demo-assets/products/demo-product-vibrators-2.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-vibrators-3": {
+    "image_url": "/demo-assets/products/demo-product-vibrators-3.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-vibrators-4": {
+    "image_url": "/demo-assets/products/demo-product-vibrators-4.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-vibrators-5": {
+    "image_url": "/demo-assets/products/demo-product-vibrators-5.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-vibrators-6": {
+    "image_url": "/demo-assets/products/demo-product-vibrators-6.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original neutral closed-package catalog photograph for fictional product; no depicted device, people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-couples-1": {
+    "image_url": "/demo-assets/products/demo-product-couples-1.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-couples-2": {
+    "image_url": "/demo-assets/products/demo-product-couples-2.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-couples-3": {
+    "image_url": "/demo-assets/products/demo-product-couples-3.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-couples-4": {
+    "image_url": "/demo-assets/products/demo-product-couples-4.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-couples-5": {
+    "image_url": "/demo-assets/products/demo-product-couples-5.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-couples-6": {
+    "image_url": "/demo-assets/products/demo-product-couples-6.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-restraints-1": {
+    "image_url": "/demo-assets/products/demo-product-restraints-1.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-restraints-2": {
+    "image_url": "/demo-assets/products/demo-product-restraints-2.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-restraints-3": {
+    "image_url": "/demo-assets/products/demo-product-restraints-3.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-restraints-4": {
+    "image_url": "/demo-assets/products/demo-product-restraints-4.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-restraints-5": {
+    "image_url": "/demo-assets/products/demo-product-restraints-5.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-restraints-6": {
+    "image_url": "/demo-assets/products/demo-product-restraints-6.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-care-1": {
+    "image_url": "/demo-assets/products/demo-product-care-1.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-care-2": {
+    "image_url": "/demo-assets/products/demo-product-care-2.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-care-3": {
+    "image_url": "/demo-assets/products/demo-product-care-3.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-care-4": {
+    "image_url": "/demo-assets/products/demo-product-care-4.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-care-5": {
+    "image_url": "/demo-assets/products/demo-product-care-5.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-product-care-6": {
+    "image_url": "/demo-assets/products/demo-product-care-6.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original photorealistic fictional catalog still life; isolated square crop, no people or real brands. Visually inspected."
+    }
+  },
+  "demo-person-tommy-ryder": {
+    "avatar_url": "/demo-assets/people/demo-person-tommy-ryder.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original fictional portrait and California coast portfolio cover referencing the existing fictional identity; non-explicit, visually inspected."
+    },
+    "cover_url": "/demo-assets/people/demo-person-tommy-ryder-cover.webp"
+  }
+}
