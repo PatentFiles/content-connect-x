@@ -78,5 +78,85 @@
       "rights_confirmed": true,
       "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
     }
+  },
+  "demo-person-ellis-quinn": {
+    "avatar_url": "/demo-assets/people/demo-person-ellis-quinn.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-harper-wells": {
+    "avatar_url": "/demo-assets/people/demo-person-harper-wells.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-finley-stone": {
+    "avatar_url": "/demo-assets/people/demo-person-finley-stone.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-casey-hart": {
+    "avatar_url": "/demo-assets/people/demo-person-casey-hart.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-skyler-west": {
+    "avatar_url": "/demo-assets/people/demo-person-skyler-west.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-reese-taylor": {
+    "avatar_url": "/demo-assets/people/demo-person-reese-taylor.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-jamie-flores": {
+    "avatar_url": "/demo-assets/people/demo-person-jamie-flores.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-taylor-lane": {
+    "avatar_url": "/demo-assets/people/demo-person-taylor-lane.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-nico-bennett": {
+    "avatar_url": "/demo-assets/people/demo-person-nico-bennett.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
+  },
+  "demo-person-maya-sterling": {
+    "avatar_url": "/demo-assets/people/demo-person-maya-sterling.webp",
+    "provenance": {
+      "kind": "generated-fictional",
+      "rights_confirmed": true,
+      "notes": "Original generated fictional adult portrait, fully clothed, visually inspected; not based on a real person."
+    }
   }
 }
