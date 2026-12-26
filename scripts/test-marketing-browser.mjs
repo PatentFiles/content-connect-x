@@ -66,14 +66,14 @@ try{
     if(friends.count!==15||friends.photos!==15||friends.picker||friends.columns<2)throw Error('Friends grid failed: '+JSON.stringify(friends));
    }
    if(!host&&screen==='verification'){
-    const card=await evaluate(()=>({main:document.querySelector('[data-mock-success="identity"]')?.textContent,checks:document.querySelectorAll('[data-mock-success="identity"] li').length,center:document.querySelector('[data-mock-success="identity"]')&&getComputedStyle(document.querySelector('[data-mock-success="identity"]')).textAlign,blocked:document.body.innerText.includes('Identity verification is not available yet')}));
-    if(!card.main?.includes('Identity and age verified')||!card.main.includes('Mock data')||card.checks!==2||card.center!=='center'||card.blocked)throw Error('Mock identity status card failed: '+JSON.stringify(card));
+    const card=await evaluate(()=>({main:document.querySelector('[data-mock-success="identity"]')?.textContent,provenance:document.querySelector('[data-mock-success="identity"]')?.getAttribute('aria-label'),checks:document.querySelectorAll('[data-mock-success="identity"] li').length,center:document.querySelector('[data-mock-success="identity"]')&&getComputedStyle(document.querySelector('[data-mock-success="identity"]')).textAlign,blocked:document.body.innerText.includes('Identity verification is not available yet')}));
+    if(!card.main?.includes('Identity and age verified')||card.main.includes('Mock data')||!card.provenance?.includes('mock data')||card.checks!==2||card.center!=='center'||card.blocked)throw Error('Mock identity status card failed: '+JSON.stringify(card));
    }
    if(!host&&screen==='testing'){
     const status=await evaluate(()=>({center:getComputedStyle(document.querySelector('[data-testing-centered]')).textAlign,current:[...document.querySelectorAll('[data-testing-status="current"]')].some(e=>e.className.includes('bg-emerald-50')),expired:[...document.querySelectorAll('[data-testing-status="expired"]')].some(e=>e.className.includes('bg-red-50'))}));
     if(status.center!=='center'||!status.current||!status.expired)throw Error('Testing status layout failed: '+JSON.stringify(status));
-    const card=await evaluate(()=>({text:document.querySelector('[data-mock-success="testing"]')?.textContent,checks:[...document.querySelectorAll('[data-mock-success="testing"] li')].map(x=>x.dataset.mockPassedCheck),time:document.querySelector('[data-mock-success="testing"] time')?.dateTime}));
-    if(!card.text?.includes('Testing passed')||!card.text.includes('Fictional demonstration only')||new Set(card.checks).size!==6||!card.time)throw Error('Mock six-panel status card failed: '+JSON.stringify(card));
+    const card=await evaluate(()=>({text:document.querySelector('[data-mock-success="testing"]')?.textContent,provenance:document.querySelector('[data-mock-success="testing"]')?.getAttribute('aria-description'),checks:[...document.querySelectorAll('[data-mock-success="testing"] li')].map(x=>x.dataset.mockPassedCheck),time:document.querySelector('[data-mock-success="testing"] time')?.dateTime}));
+    if(!card.text?.includes('Testing passed')||card.text.includes('Fictional demonstration only')||!card.provenance?.includes('not a real medical test')||new Set(card.checks).size!==6||!card.time)throw Error('Mock six-panel status card failed: '+JSON.stringify(card));
    }
    if(!host&&screen==='public-profile'&&!await evaluate(()=>!!document.querySelector('[data-member-public-profile] img[src="/demo-assets/people/demo-person-tommy-ryder-cover.webp"]')))throw Error('Mock profile banner missing');
    results.push({screen,width,...record});

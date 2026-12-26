@@ -136,7 +136,7 @@ export default function MarketplaceExplore({items=[],busy=false,onSearch=(_filte
   {!embedded&&<div className="flex flex-wrap items-center justify-between gap-3">
    <div><p className="text-xs font-bold uppercase tracking-[.15em] text-[#12698f]">Host ConnectX</p>
     <h2 className="mt-1 text-2xl font-bold">Find your next production location</h2>
-    <p className="mt-1 text-sm text-[#61778a]">{demo?'Los Angeles production locations · fictional demonstration catalog.':'Browse approved spaces without signing in. Booking requires a verified account.'}</p></div>
+    <p className="mt-1 text-sm text-[#61778a]">{demo?'Los Angeles production locations.':'Browse approved spaces without signing in. Booking requires a verified account.'}</p></div>
    {!demo&&<button type="button" className={secondary} onClick={onBecomeHost}><Home size={16}/> Become a host</button>}
   </div>}
   <HostVenueCategoryRail selectedTypes={filters.types} onChangeTypes={types=>{const next={...filters,types};setFilters(next);apply(next);}}/>
@@ -181,7 +181,7 @@ export default function MarketplaceExplore({items=[],busy=false,onSearch=(_filte
    </p>}
    <div className={'venue-results-layout grid min-w-0 gap-5 '+(showMap?'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]':'')} data-map-open={String(showMap)}>
     <section className={"min-w-0 space-y-4 "+(showMap?"hidden lg:block":"")} aria-label="Venue search results">
-     <h3 className="font-bold">{data.length} {demo?'sample':'approved'} spaces{geo.city?' in '+geo.city:''}</h3>
+     <h3 className="font-bold">{data.length} {demo?'':'approved '}spaces{geo.city?' in '+geo.city:''}</h3>
      {data.length===0?<div className={panel+' p-8 text-center'}>
       <Search className="mx-auto mb-3 text-[#12698f]" size={35}/>
       <h4 className="font-bold">No matching venues for these filters</h4>

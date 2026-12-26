@@ -108,7 +108,7 @@ export default function HostCrossMarketplace({paid=false,user=null}){
   <div className="flex flex-wrap items-start justify-between gap-3">
    <div><p className="text-xs font-bold uppercase tracking-wider text-[var(--cc-link)]">Host ConnectX venues</p>
     <h1 className="mt-1 text-2xl font-bold">Find a production location</h1>
-    <p className="text-sm text-[var(--cc-text-secondary)]">{isDemoActive()?'The same fictional Los Angeles catalog as Host Connect X. Preview actions stay local.':'Live approved spaces and dates from Host ConnectX. One booking calendar on both websites.'}</p></div>
+    <p className="text-sm text-[var(--cc-text-secondary)]">{isDemoActive()?'Browse Los Angeles production locations on Host ConnectX.':'Live approved spaces and dates from Host ConnectX. One booking calendar on both websites.'}</p></div>
 
   </div>
   <div className="flex flex-wrap gap-2" role="group" aria-label="Property marketplace sections">
