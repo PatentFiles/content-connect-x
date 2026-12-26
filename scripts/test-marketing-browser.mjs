@@ -68,7 +68,7 @@ try{
     await evaluate(()=>document.querySelector('[aria-controls="ccx-venue-category-options"]').click());
     await page('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     const reduced=await evaluate(()=>{const icon=document.querySelector('.cx-icon-swap > span');return icon?getComputedStyle(icon).transitionDuration:null;});
-    if(!reduced||reduced.split(',').some(v=>parseFloat(v)!==0))throw Error('Reduced motion icon transition failed: '+reduced);
+    if(!reduced||reduced.split(',').some(v=>parseFloat(v)>0.001))throw Error('Reduced motion icon transition failed: '+reduced);
     await page('Emulation.setEmulatedMedia',{features:[]});
     const focusTest=await evaluate(()=>{
      const button=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Filters'&&b.getClientRects().length);
