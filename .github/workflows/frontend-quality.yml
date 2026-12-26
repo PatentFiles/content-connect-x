@@ -24,9 +24,9 @@ jobs:
         run: npm run typecheck
       - name: Map, hourly rentals and isolated demonstration regression tests
         run: node --test tests/host-map-rental-demo.test.mjs
-      - name: Mock shop, friend grid, testing status and profile cover on desktop and mobile
+      - name: Mock shop, friend grid, verification, testing and profile cover on desktop and mobile
         env:
-          DEMO_AUDIT_SCREENS: dashboard,connections,testing,public-profile,shop,messages
+          DEMO_AUDIT_SCREENS: dashboard,connections,testing,public-profile,shop,messages,verification
         run: node scripts/test-marketing-browser.mjs
       - name: Real OpenFreeMap renderer and WebGL fallback on desktop and mobile
         run: node scripts/test-host-real-map.mjs

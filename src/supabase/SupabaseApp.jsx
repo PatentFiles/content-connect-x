@@ -117,7 +117,8 @@ export default function SupabaseApp() {
   const activePaid = (billing?.status === 'active' || billing?.status === 'trial') && (!billing?.period_end || new Date(billing.period_end) > new Date());
   const paid = activePaid || isAdmin;
   const suspended = security?.banned || security?.suspended;
-  const demo=useAdminDemo(user?.id,Boolean(isAdmin&&approved&&!suspended));
+  const demoAllowed=Boolean(isAdmin&&approved&&!suspended&&accountLoaded&&!loading&&!mfaChecking&&!mfaNeeded&&!mfaError&&!passwordRecoverySession);
+  const demo=useAdminDemo(user?.id,demoAllowed);
 
   const refresh = useCallback(async (activeSession) => {
     const generation=++refreshGeneration.current;
@@ -467,6 +468,7 @@ export default function SupabaseApp() {
       setTab('dashboard');
     }).catch(e=>setError(e.message||'Unable to sign out.'));
   };
+  if(demo.initializing)return <div className={shell+' grid min-h-screen place-items-center px-5'}><p role="status" className="flex items-center gap-2"><Loader2 className="animate-spin"/> Authorizing mock data…</p></div>;
   const displayUser=demo.enabled?{...user,id:demo.data.self.id,email:'tommy@example.invalid',user_metadata:{display_name:demo.data.self.display_name}}:user;
   const displayProfile=demo.enabled?demo.data.self:profile;
   return <OriginalShell key={user.id+(demo.enabled?':demo':':live')} user={displayUser} profile={displayProfile} approved={approved}
@@ -501,7 +503,7 @@ export default function SupabaseApp() {
     </>}
     {tab==='public-profile'&&approved&&<MemberPublicProfile onNavigate={navigateInWorkspace} viewerId={displayUser.id} paid={paid}/>}
     {tab==='annual-recap'&&approved&&<AnnualRecap/>}
-    {tab==='verification'&&<div className="mx-auto max-w-md"><IdentityVerification onApproval={()=>demo.enabled?Promise.resolve():refresh(session)}/></div>}
+    {tab==='verification'&&<div className="mx-auto w-full max-w-2xl text-center"><IdentityVerification onApproval={()=>demo.enabled?Promise.resolve():refresh(session)}/></div>}
     {['directory','favorites'].includes(tab)&&
       <CreatorDiscovery key={tab} user={displayUser} approved={approved} paid={paid}
        mode={tab==='directory'?'discovery':tab} onNavigate={navigateInWorkspace}/>}
@@ -542,12 +544,12 @@ export default function SupabaseApp() {
        </div>)}
     {tab==='portfolio'&&approved&&<MediaGallery userId={displayUser.id} paid={paid} admin={isAdmin}/>}
     {tab==='testing'&&approved&&<PassClearanceHub isAdmin={isAdmin}/>}
-    {tab==='settings'&&(isAdmin&&!rolePreview?<div className="space-y-5">
-        {approved&&<section className="ccx-surface space-y-3 p-5" aria-label="Mock data settings"><h2 className="text-lg font-semibold">Mock data</h2><p className="text-sm text-[var(--cc-text-secondary)]">Administrator-only recording and preview mode. This does not create real members, bookings or payments.</p><AdminMockToggle enabled={demo.enabled} busy={demo.busy} onToggle={()=>void demo.toggle()}/>{demo.error&&<p role="alert">{demo.error}</p>}</section>}
-        <FeedPreferencesSettings userId={displayUser.id}/>
+    {tab==='settings'&&<div className="space-y-5">
+        {demoAllowed&&<section className="ccx-surface space-y-3 p-5" aria-label="Mock data settings"><h2 className="text-lg font-semibold">Mock data</h2><p className="text-sm text-[var(--cc-text-secondary)]">Administrator-only recording and preview mode. Mock data is on by default. Disarm it to return to real records; this browser remembers your choice. No real members, bookings or payments are created.</p><AdminMockToggle enabled={demo.enabled} busy={demo.busy} onToggle={()=>void demo.toggle()}/>{demo.error&&<p role="alert">{demo.error}</p>}</section>}
+        {isAdmin&&!rolePreview?<><FeedPreferencesSettings userId={displayUser.id}/>
         <AdminConsole key={tab} initialSection="features"
          onFeatureChange={()=>refreshFeatureFlags().catch(()=>setVisibleFeatures({}))}/>
-       </div>:<MemberSettings user={displayUser} onNavigate={navigateInWorkspace}/>)}
+        </>:<MemberSettings user={displayUser} onNavigate={navigateInWorkspace}/>}</div>}
     {tab==='roster'&&approved&&<ProductionManager user={displayUser} paid={paid} isAdmin={isAdmin}/>}
     {tab==='representations'&&<RepresentationAgreements role={displayProfile?.role_type||'creator'}/>}
     {tab==='developer'&&isAdmin&&<div className={panel}>

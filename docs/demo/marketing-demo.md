@@ -10,11 +10,11 @@ The fixed recording clock is November 25, 2026. Year in Review is **year to date
 
 ## Start a recording
 
-Sign in with an account that already has administrator access. Use the existing **Mock data** switch on each website. Its real administrator endpoint must authorize the session; this change does not add a query-string login bypass, grant administrator status, or bypass production admission.
+Sign in with an account that already has administrator access. Mock data starts automatically after independent server authorization. In Settings, select **Disarm mock data** to return to real records or **Enable mock data** to restore the fictional dataset. The disarm preference survives refresh and sign-out in that browser, separately for each administrator and website. Its real administrator endpoint must authorize the session; this change does not add a query-string login bypass, grant administrator status, or bypass production admission.
 
 On Content Connect X, use the ordinary sidebar routes. On Host Connect X, use Explore spaces, the Host dashboard, My properties and booking screens. The Content Connect X mock browser has three venues for every one of its 14 property types. The retained listings keep their original IDs. The separate Host Connect X mock inventory is not included in this update.
 
-Preview changes are **local to that browser session**. A demo reservation, message, favorite or profile edit does not synchronize between separate websites or browser tabs. Toggle mock mode off and back on to restore the identical initial dataset before recording another take. Signing out, changing accounts or losing administrator authorization also clears demo state and temporary attachment URLs.
+Preview changes are **local to that browser session**. A demo reservation, message, favorite or profile edit does not synchronize between separate websites or browser tabs. Only the on/off presentation preference is persisted locally; a disarm is reflected in other open tabs on the same website. Toggle mock mode off and back on to restore the identical initial dataset before recording another take. Signing out, changing accounts or losing administrator authorization also clears demo state and temporary attachment URLs.
 
 Keep the existing demo indicator visible. These people, inventory, signatures, testing examples and verification results must not be represented as genuine customer activity.
 

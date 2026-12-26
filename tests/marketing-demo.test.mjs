@@ -92,3 +92,24 @@ test('CCX-only product photography and Tommy cover preserve the shared property 
  startDemo('fixture-authorized-admin',{...shared,...ccxOnly});assert.equal(demoFunction('directory',{action:'my_public_profile'}).item.cover_url,after.self.cover_url);
  assert.ok(demoFunction('shop-directory',{action:'list'}).items.every(item=>item.image_url&&item.demo));stopDemo();
 });
+
+import {demoPreferenceKey,readDemoPreference,writeDemoPreference} from '../src/demo/demoPreference.mjs';
+test('demo is on by default and disarm persists per administrator and per website',()=>{
+ const makeStorage=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};};
+ const ccx=makeStorage(),host=makeStorage();
+ assert.equal(readDemoPreference(null,ccx),false);assert.equal(readDemoPreference('admin-a',ccx),true);
+ assert.equal(writeDemoPreference('admin-a',false,ccx),true);assert.equal(ccx.getItem(demoPreferenceKey('admin-a')),'true');
+ assert.equal(readDemoPreference('admin-a',ccx),false);assert.equal(readDemoPreference('admin-b',ccx),true);assert.equal(readDemoPreference('admin-a',host),true);
+ assert.equal(writeDemoPreference('admin-a',true,ccx),true);assert.equal(readDemoPreference('admin-a',ccx),true);
+ const blocked={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');},removeItem(){throw Error('blocked');}};
+ assert.equal(writeDemoPreference('blocked-storage-admin',false,blocked),false);assert.equal(readDemoPreference('blocked-storage-admin',blocked),false);
+});
+test('all mock peer conversations have independent, matching messages and inbox previews',()=>{
+ const data=createMarketingFixtures();assert.equal(data.conversations.length,12);assert.equal(data.messages.length,60);
+ assert.equal(new Set(data.messages.map(m=>m.body)).size,60);assert.equal(new Set(data.conversations.map(c=>c.last_message_preview)).size,12);
+ for(const c of data.conversations){const ms=data.messages.filter(m=>m.conversation_id===c.id);assert.equal(ms.length,5);assert.equal(ms.at(-1).body,c.last_message_preview);assert.equal(ms.at(-1).created_at,c.last_message_at);assert.ok(ms.every((m,i)=>m.sender_id===(i%2?data.self.id:c.peer_user_id)));}
+});
+
+test('the mock six-panel examples contain six distinct fictional checks, never a live medical clearance',()=>{
+ const data=reset(),result=demoFunction('ccx-integrations',{action:'pass_my_clearance'});assert.equal(result.demo,true);assert.equal(result.status,'current');assert.equal(result.tested_at,data.testing[0].tested_at);assert.equal(result.sample_panel.length,6);assert.equal(new Set(result.sample_panel.map(p=>p.name)).size,6);assert.ok(result.sample_panel.every(p=>p.result==='passed'));stopDemo();
+});

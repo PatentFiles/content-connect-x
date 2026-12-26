@@ -3,6 +3,8 @@ import React,{useEffect,useState,useMemo} from 'react';
 import {ShieldCheck,RefreshCw,FileLock2,UsersRound,UploadCloud,AlertCircle,History,Search,Calendar} from 'lucide-react';
 import {supabase} from '@/api/supabaseClient';
 import {integrationAction} from './integrationApi';
+import {isDemoActive} from '../demo/demoRuntime.mjs';
+import MockSuccessCard from './MockSuccessCard';
 const input='w-full rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-subtle)] px-3 py-2.5 text-sm';
 const button='ccx-primary rounded-xl px-4 py-2.5 text-sm disabled:opacity-50';
 const ghostBtn='rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-50';
@@ -104,7 +106,14 @@ export default function PassClearanceHub({isAdmin=false}){
   {label:'All time',from:'',to:''}
  ];
  return <div data-testing-centered="true" className="mx-auto w-full max-w-5xl space-y-5 text-center">
-  {clearance?.tested_at&&<section className="ccx-surface space-y-4 rounded-2xl p-5" aria-label="Latest testing record"><div className="flex flex-col items-center justify-center gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-[var(--cc-text-secondary)]">Latest testing record</p><h2 className="mt-2 text-2xl font-bold">{new Date(clearance.tested_at).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}</h2></div><span data-testing-status={clearance.status} className={badge+statusTone(clearance.status)}>{clearanceLabel(clearance.status)}{clearance.demo?' · sample result':''}</span></div>{clearance.demo&&<p className="text-xs text-[var(--cc-text-secondary)]">Fictional demonstration only. This is not a medical result or a clearance for a real person.</p>}</section>}
+  <header><h1 className="text-2xl font-bold">Testing</h1><p className="mt-2 text-sm text-[var(--cc-text-secondary)]">Testing status and history</p></header>
+  {isDemoActive()&&clearance?.demo&&clearance.status==='current'&&clearance.sample_panel?.length===6&&clearance.sample_panel.every(check=>check.result==='passed')?
+   <MockSuccessCard kind="testing" title="Testing passed" subtitle="Six-panel test · Fictional sample" completedAt={clearance.reviewed_at||clearance.tested_at} checks={clearance.sample_panel.map(check=>check.name)} footnote="Fictional demonstration only. These six example results are not a real medical test, complete PASS panel, or work clearance.">
+    <p className="mt-4"><span data-testing-status="current" className={badge+statusTone('current')}>Current · sample result</span></p>
+    <a className="mt-3 inline-block text-xs underline text-[var(--cc-link)]" href="https://www.passcertified.org/pass-database/pass-protocol" target="_blank" rel="noopener noreferrer">Actual PASS testing protocol</a>
+   </MockSuccessCard>:
+clearance?.tested_at&&<section className="ccx-surface space-y-4 rounded-2xl p-5" aria-label="Latest testing record"><div className="flex flex-col items-center justify-center gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-[var(--cc-text-secondary)]">Latest testing record</p><h2 className="mt-2 text-2xl font-bold">{new Date(clearance.tested_at).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}</h2></div><span data-testing-status={clearance.status} className={badge+statusTone(clearance.status)}>{clearanceLabel(clearance.status)}{clearance.demo?' · sample result':''}</span></div>{clearance.demo&&<p className="text-xs text-[var(--cc-text-secondary)]">Fictional demonstration only. This is not a medical result or a clearance for a real person.</p>}</section>
+  }
   <section className="ccx-surface space-y-3 p-5">
    <h3 className="flex items-center justify-center gap-2 font-semibold"><ShieldCheck size={18} className="text-[var(--cc-link)]"/>PASS work-clearance connection</h3>
    <p className="text-sm text-[var(--cc-text-secondary)]">PASS is the adult-industry work-clearance standard. It tracks a 14-day yes/no status—not private lab panel results. Partner API access needs written approval and technical onboarding.</p>

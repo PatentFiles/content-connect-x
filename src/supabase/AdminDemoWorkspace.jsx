@@ -47,7 +47,7 @@ export default function AdminDemoWorkspace({data,section='dashboard',brand='host
  const go=id=>{setLocal(id);setDetail(null);setSampleNotice('');onNavigate(id);};
  const records=data.examples[active]||data.examples.dashboard;
  return <section className="space-y-5" data-admin-demo-workspace="true">
-  <div className="rounded-2xl border border-amber-400 bg-amber-50 p-4 text-amber-950"><strong className="flex items-center gap-2"><ShieldCheck size={19}/> MOCK DATA · ADMIN DEMONSTRATION</strong><p className="mt-1 text-sm">Fictional, repeatable examples only. No real accounts, reservations, payments, signatures, emails or database changes. Toggle Mock data off to return to live records.</p></div>
+  <div className="rounded-2xl border border-amber-400 bg-amber-50 p-4 text-amber-950"><strong className="flex items-center gap-2"><ShieldCheck size={19}/> MOCK DATA · ADMIN DEMONSTRATION</strong><p className="mt-1 text-sm">Fictional, repeatable examples only. No real accounts, reservations, payments, signatures, emails or database changes. Disarm mock data in Settings to return to live records.</p></div>
   <nav className="flex flex-wrap gap-2" aria-label="Demonstration sections">{(brand==='host'?sectionsHost:sectionsCCX).map(([id,title])=><button type="button" key={id} className={btn+' '+(local===id?'font-bold ring-2 ring-[#12698f]':'')} onClick={()=>go(id)}>{title}</button>)}</nav>
   {active==='properties'?<MarketplaceExplore items={properties} onSearch={setFilters} onOpen={id=>{const p=data.properties.find(x=>x.id===id);if(p)open(p);}} site={brand} demo={true}/>:
    active==='profiles'?<div className="space-y-4">

@@ -162,7 +162,7 @@ function collaborations(action,args){
 function integrations(action,args){
  const d=data();
  if(action==='pass_link_status')return {item:{status:'not_linked'},demo:true};
- if(action==='pass_my_clearance')return {status:'current',tested_at:d.testing[0].tested_at,expires_at:d.testing[0].expires_at,source:'independent_review',demo:true};
+ if(action==='pass_my_clearance')return {status:'current',tested_at:d.testing[0].tested_at,expires_at:d.testing[0].expires_at,reviewed_at:d.testing[0].reviewed_at,sample_panel:clone(d.testing[0].sample_panel),source:'independent_review',demo:true};
  if(action==='clearance_documents_mine'||action==='clearance_history')return result(d.testing.filter(t=>(!args.from||t.created_at>=args.from)&&(!args.to||t.created_at<=args.to+'T23:59:59Z')));
  if(action==='pass_my_collaborations')return result(d.collaborations);
  if(action==='admin_clearance_queue')return result([]);
