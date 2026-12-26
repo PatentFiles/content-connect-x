@@ -26,7 +26,7 @@ jobs:
         run: node --test tests/host-map-rental-demo.test.mjs
       - name: Mock workspaces, discovery disclosures, properties and reduced motion on desktop and mobile
         env:
-          DEMO_AUDIT_SCREENS: dashboard,connections,testing,public-profile,shop,messages,verification,directory,properties
+          DEMO_AUDIT_SCREENS: dashboard,connections,testing,public-profile,shop,messages,verification,directory,properties,mobile-preview,shop-live
         run: node scripts/test-marketing-browser.mjs
       - name: Real OpenFreeMap renderer and WebGL fallback on desktop and mobile
         run: node scripts/test-host-real-map.mjs

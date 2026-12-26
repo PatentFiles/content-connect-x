@@ -1,0 +1,24 @@
+/* The live partner and product cards share this layout.
+ * Never let a row of category choices shrink into letter-by-letter columns.
+ */
+[data-affiliate-shop] { min-width:0;max-width:100%; }
+[data-affiliate-shop] .cx-shop-heading > div { flex:1 1 15rem;min-width:0; }
+[data-affiliate-shop] .cx-shop-heading > button { flex:0 0 auto; }
+[data-affiliate-shop] .cx-shop-category-rail { min-width:0;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain; }
+[data-affiliate-shop] .cx-shop-category-rail > button {
+ flex:0 0 auto;min-width:max-content;min-height:44px;white-space:nowrap;
+ overflow-wrap:normal;word-break:normal;writing-mode:horizontal-tb;
+}
+[data-affiliate-shop] .cx-shop-grid > article { min-width:0;max-width:100%; }
+[data-affiliate-shop] .cx-shop-grid :is(h2,h3,p,label,a,button) {
+ word-break:normal;overflow-wrap:break-word;writing-mode:horizontal-tb;
+}
+[data-affiliate-shop] .cx-shop-grid a { flex-wrap:wrap;max-width:100%; }
+[data-affiliate-shop] .cx-shop-grid :is(input,select) { width:100%;max-width:100%;min-width:0;font-size:max(1rem,16px); }
+@media(max-width:639px) {
+ [data-affiliate-shop] .cx-shop-grid { grid-template-columns:minmax(0,1fr); }
+ [data-affiliate-shop] .cx-shop-category-rail { padding-block:4px 10px; }
+ [data-affiliate-shop] .cx-shop-grid article { padding:16px; }
+ /* Keep the original square mock product photo flush to the adjusted card insets. */
+ [data-affiliate-shop] .cx-shop-grid article > button[aria-label^="View "] { margin-inline:-16px;margin-top:-16px; }
+}

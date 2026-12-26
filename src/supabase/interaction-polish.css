@@ -79,3 +79,7 @@
 @keyframes cx-focus-heading { from{opacity:.7} to{opacity:1} }
 @keyframes cx-backdrop-in { from{opacity:0} to{opacity:1} }
 @keyframes cx-spin { to{rotate:360deg} }
+
+/* The recording launcher belongs to desktop; a phone-width preview never nests it. */
+[data-mobile-preview] { display:none!important; }
+@media (min-width:768px) { [data-mobile-preview] { display:inline-flex!important; } }

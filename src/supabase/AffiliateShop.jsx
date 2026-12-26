@@ -1,3 +1,4 @@
+import './affiliate-shop.css';
 import CatalogDetail from './CatalogDetail';
 import React,{useEffect,useState} from 'react';
 import {ShoppingBag,ExternalLink,RefreshCw,ShieldCheck} from 'lucide-react';
@@ -37,19 +38,19 @@ export default function AffiliateShop({isAdmin=false}){
  };
  const categories=items.filter(item=>active==='all'||item.categories?.includes(active));
  return <section className="mx-auto w-full space-y-6" data-affiliate-shop="true">
-  <header className="flex flex-wrap items-center justify-between gap-3">
+  <header className="cx-shop-heading flex flex-wrap items-center justify-between gap-3">
    <div><h1 className="flex items-center gap-2 text-2xl font-bold"><ShoppingBag size={23}/>Content ConnectX Shop</h1>
     <p className="mt-2 text-sm text-[var(--cc-text-secondary)]">Curated adult-product and specialty-furniture brands. Browse the manufacturer’s own store for inventory, checkout, fulfillment, and customer service.</p></div>
    <button type="button" className={btn} onClick={()=>void load()} disabled={loading}><RefreshCw size={16} className="mr-1 inline"/>Refresh</button>
   </header>
   <p className="rounded-xl border border-[var(--cc-border)] p-4 text-sm">External merchant storefronts handle payment and delivery. Some links may earn Content ConnectX a commission when an approved affiliate relationship is active, at no additional cost to you. Prices, warranties and shipping policies are set by each merchant.</p>
-  <div className="flex gap-2 overflow-x-auto pb-2 md:flex-wrap" aria-label="Shop categories">
+  <div className="cx-shop-category-rail flex gap-2 overflow-x-auto pb-2 md:flex-wrap" aria-label="Shop categories">
    {filters.map(([key,label])=><button type="button" key={key} className={active===key?'ccx-primary rounded-xl px-3 py-2 text-sm':btn} aria-pressed={active===key} onClick={()=>setActive(key)}>{label}</button>)}
   </div>
   {error&&<p role="alert" className="rounded-xl border border-red-400 p-3 text-sm text-red-700">{error}</p>}
   {notice&&<p role="status" className="text-sm">{notice}</p>}
   {loading&&<p role="status" className="text-sm">Loading partner brands…</p>}
-  <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+  <div className="cx-shop-grid grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
    {categories.map(partner=><article key={partner.slug} className="ccx-surface flex min-w-0 flex-col gap-3 overflow-hidden rounded-2xl p-5">
     {(partner.kind==='product'||partner.image_url)&&<button type="button" className="-mx-5 -mt-5 grid aspect-square place-items-center overflow-hidden bg-[var(--cc-surface-subtle)]" aria-label={'View '+partner.name} onClick={()=>setSelected(partner)}>{partner.image_url?<img src={partner.image_url} alt={partner.name} loading="lazy" className="h-full w-full object-cover transition duration-300 hover:scale-105"/>:<ShoppingBag size={48} className="text-[var(--cc-text-secondary)]"/>}</button>}
     <div>{partner.brand&&<p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-[var(--cc-text-secondary)]">{partner.brand}</p>}<h2 className="text-lg font-semibold">{partner.name}</h2>{Number.isFinite(partner.price_cents)&&<p className="mt-2 text-lg font-bold">{new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(partner.price_cents/100)}</p>}
