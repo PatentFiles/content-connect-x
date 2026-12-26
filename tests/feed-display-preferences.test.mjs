@@ -76,7 +76,12 @@ test('Discovery filters start collapsed on desktop and mobile and remain user ex
  assert.match(file,/const \[filtersOpen,setFiltersOpen\]=useState\(false\)/);
  assert.match(file,/aria-expanded=\{filtersOpen\}/);
  assert.match(file,/setFiltersOpen\(v=>!v\)/);
- assert.match(file,/filtersOpen&&<div id="ccx-discovery-filter-fields"/);
+ assert.match(file,/id="ccx-discovery-filter-fields" className="cx-expand" data-expanded=\{String\(filtersOpen\)\}/);
+ const interactionCss=fs.readFileSync('src/supabase/interaction-polish.css','utf8');
+ assert.match(interactionCss,/\.cx-expand\s*\{[^}]*grid-template-rows:0fr/);
+ assert.match(interactionCss,/\.cx-expand > div\s*\{[^}]*visibility:hidden/);
+ assert.match(interactionCss,/\.cx-expand\[data-expanded="true"\]\s*\{[^}]*grid-template-rows:1fr/);
+ assert.match(interactionCss,/\.cx-expand\[data-expanded="true"\] > div\s*\{[^}]*visibility:visible/);
  assert.match(file,/data-discovery-filters="true"/);
 });
 test('both public footers center at desktop and mobile; Host Connect banner switches without losing original',()=>{

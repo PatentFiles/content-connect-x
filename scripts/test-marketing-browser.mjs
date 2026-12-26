@@ -70,6 +70,17 @@ try{
     const reduced=await evaluate(()=>{const icon=document.querySelector('.cx-icon-swap > span');return icon?getComputedStyle(icon).transitionDuration:null;});
     if(!reduced||reduced.split(',').some(v=>parseFloat(v)!==0))throw Error('Reduced motion icon transition failed: '+reduced);
     await page('Emulation.setEmulatedMedia',{features:[]});
+    const focusTest=await evaluate(()=>{
+     const button=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Filters'&&b.getClientRects().length);
+     if(!button)return false;button.focus();button.click();return true;
+    });
+    if(!focusTest)throw Error('Missing filter modal trigger');
+    await pause(300);
+    const focusInside=await evaluate(()=>document.querySelector('[aria-label="Filter production venues"]')?.contains(document.activeElement));
+    if(!focusInside)throw Error('Filter modal did not stage keyboard focus');
+    await evaluate(()=>document.querySelector('[aria-label="Close filters"]')?.click());await pause(250);
+    const focusRestored=await evaluate(()=>document.activeElement?.textContent.trim()==='Filters');
+    if(!focusRestored)throw Error('Filter modal did not restore keyboard focus');
    }
    if(screen==='properties'||screen==='explore')await evaluate(()=>document.querySelector('[aria-label="Venue search results"] button')?.click());
    await pause(400);
