@@ -113,3 +113,13 @@ test('all mock peer conversations have independent, matching messages and inbox 
 test('the mock six-panel examples contain six distinct fictional checks, never a live medical clearance',()=>{
  const data=reset(),result=demoFunction('ccx-integrations',{action:'pass_my_clearance'});assert.equal(result.demo,true);assert.equal(result.status,'current');assert.equal(result.tested_at,data.testing[0].tested_at);assert.equal(result.sample_panel.length,6);assert.equal(new Set(result.sample_panel.map(p=>p.name)).size,6);assert.ok(result.sample_panel.every(p=>p.result==='passed'));stopDemo();
 });
+
+import {photoSwipeOffset,photoSwipeIndex} from '../src/supabase/photoSwipe.mjs';
+test('photo gallery edge resistance and horizontal swipe preserve boundary and vertical scrolling',()=>{
+ assert.equal(photoSwipeOffset(200,0,3),24);assert.equal(photoSwipeOffset(-200,2,3),-24);
+ assert.equal(photoSwipeOffset(-200,0,3),-64);assert.equal(photoSwipeOffset(200,2,3),64);
+ assert.equal(photoSwipeIndex(120,3,0,3),0);assert.equal(photoSwipeIndex(-120,3,2,3),2);
+ assert.equal(photoSwipeIndex(-75,10,0,3),1);assert.equal(photoSwipeIndex(75,10,2,3),1);
+ assert.equal(photoSwipeIndex(-75,100,0,3),0);assert.equal(photoSwipeIndex(-20,0,0,3),0);
+ assert.equal(photoSwipeIndex(NaN,0,1,3),1);assert.equal(photoSwipeIndex(100,0,0,0),0);
+});

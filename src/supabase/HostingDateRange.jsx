@@ -1,8 +1,9 @@
 /** Two-tap whole-calendar-day booking picker: always 3 p.m. venue local.
  * Never offers hourly or partial-day reservations. Server enforces the same.
  */
-import React,{useState} from 'react';
+import React,{useId,useRef,useState} from 'react';
 import {CalendarDays,ChevronLeft,ChevronRight,ChevronDown,ChevronUp} from 'lucide-react';
+import InteractionIcon from './InteractionIcon';
 import {datePortion,selectionForDay,validRange,monthLabel,calendarDays,DAILY_CHECKIN_TIME,nightsBetween} from './hostingDateRange.mjs';
 export default function HostingDateRange({start='',end='',onChange,compact=false,optional=false,defaultOpen=false,label='Check-in and checkout'}){
  const today=new Date(),startDay=datePortion(start);
@@ -11,6 +12,8 @@ export default function HostingDateRange({start='',end='',onChange,compact=false
   return {year:day.getFullYear(),month:day.getMonth()};
  });
  const [open,setOpen]=useState(defaultOpen);
+ const regionId=useId();
+ const triggerRef=useRef(null);
  const changeMonth=delta=>setYearMonth(({year,month})=>{
   const day=new Date(year,month+delta,1);
   return {year:day.getFullYear(),month:day.getMonth()};
@@ -18,19 +21,19 @@ export default function HostingDateRange({start='',end='',onChange,compact=false
  const choose=day=>{
   const next=selectionForDay(day,start,end);
   onChange(next);
-  if(next.end)setOpen(false);
+  if(next.end){setOpen(false);triggerRef.current?.focus();}
  };
  const {days,offset}=calendarDays(yearMonth.year,yearMonth.month);
  const todayISO=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
  const ready=validRange(start,end);
  const readable=day=>day?new Date(day+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Choose date';
  return <section className={'space-y-2 '+(compact?'':'rounded-xl border border-[var(--cc-border)] p-3')} data-host-date-range="true">
-  <button type="button" aria-expanded={open} aria-label={label+' calendar'} onClick={()=>setOpen(v=>!v)}
+  <button ref={triggerRef} type="button" aria-expanded={open} aria-controls={regionId} aria-label={label+' calendar'} onClick={()=>setOpen(v=>!v)}
    className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] px-3 py-2 text-left text-sm">
    <span className="flex items-center gap-2"><CalendarDays size={17}/><span><strong className="block">{label}</strong><span className="text-xs text-[var(--cc-text-secondary)]">{datePortion(start)?readable(datePortion(start)):'Choose check-in'} → {datePortion(end)?readable(datePortion(end)):'Choose checkout'}</span></span></span>
-   {open?<ChevronUp size={17}/>:<ChevronDown size={17}/>}
+   <InteractionIcon active={open} off={<ChevronDown size={17}/>} on={<ChevronUp size={17}/>}/>
   </button>
-  {open&&<div className="space-y-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-3" aria-label="Choose check-in then checkout dates">
+  <div id={regionId} className="cx-expand" data-expanded={String(open)}><div><div className="space-y-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface)] p-3" aria-label="Choose check-in then checkout dates">
    <div className="flex items-center justify-between gap-2">
     <button type="button" aria-label="Previous month" className="flex min-h-10 min-w-10 items-center justify-center rounded-lg border" onClick={()=>changeMonth(-1)}><ChevronLeft size={18}/></button>
     <strong className="text-sm">{monthLabel(yearMonth.year,yearMonth.month)}</strong>
@@ -41,12 +44,12 @@ export default function HostingDateRange({start='',end='',onChange,compact=false
     {Array.from({length:offset},(_,i)=><span key={'pad-'+i}/>)}
     {days.map(day=><button key={day} type="button" onClick={()=>choose(day)} disabled={day<todayISO}
       aria-label={readable(day)} aria-pressed={day===datePortion(start)||day===datePortion(end)}
-      className={'min-h-9 rounded-md text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-25 '+(
+      className={'cx-confirm min-h-9 rounded-md text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-25 '+(
        day===datePortion(start)||day===datePortion(end)?'bg-[var(--cc-action)] font-bold text-[var(--cc-text-primary)]':
        datePortion(start)&&datePortion(end)&&day>datePortion(start)&&day<datePortion(end)?'bg-[var(--cc-surface-hover)]':'hover:bg-[var(--cc-surface-hover)]'
       )}>{Number(day.slice(8))}</button>)}
    </div>
-  </div>}
+  </div></div></div>
   <p className="rounded-xl bg-[var(--cc-surface-subtle)] px-3 py-2 text-xs text-[var(--cc-text-secondary)]">
    Check-in <strong>3:00 p.m.</strong> · Checkout <strong>3:00 p.m.</strong> ({DAILY_CHECKIN_TIME} venue local time) · {ready?nightsBetween(start,end)+' day'+(nightsBetween(start,end)>1?'s':''):'Choose consecutive or later checkout day'}.
   </p>

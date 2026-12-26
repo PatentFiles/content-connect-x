@@ -2,6 +2,7 @@
  * Uses exactly the same Supabase users, listings and booking
  * transactions as Content Connect X; no shadow reservation inventory exists.
  */
+import InteractionIcon from './InteractionIcon';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {supabase} from '@/api/supabaseClient';
 import {Home,ArrowUpRight,ArrowRight,LogOut,CalendarDays,ShieldCheck,Clapperboard,UsersRound,FileSignature,Sparkles,CheckCircle2,Clock3,Wallet,MessageCircleMore,Eye,EyeOff,Brush,SlidersHorizontal,KeyRound,Settings,ChevronDown,Menu,X,ClipboardList,Bell,Briefcase,ArrowLeft} from 'lucide-react';
@@ -287,7 +288,7 @@ export default function OnlyHostApp(){
     <p className="mt-2 text-sm text-[var(--cc-text-secondary)]">One secure sign-in across Host Connect and Content Connect X.</p>
     <form className="mt-6 space-y-3" onSubmit={auth}>
      <label className="block text-xs">Email<input className={input+' mt-2'} type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label>
-     <label className="block text-xs">Password<span className="relative mt-2 block"><input className={input+' pr-12'} type={showPassword?'text':'password'} autoComplete={signUp?'new-password':'current-password'} minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[var(--cc-text-secondary)]" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword?'Hide password':'Show password'} aria-pressed={showPassword}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></label>
+     <label className="block text-xs">Password<span className="relative mt-2 block"><input className={input+' pr-12'} type={showPassword?'text':'password'} autoComplete={signUp?'new-password':'current-password'} minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[var(--cc-text-secondary)]" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword?'Hide password':'Show password'} aria-pressed={showPassword}><InteractionIcon active={showPassword} off={<Eye size={18}/>} on={<EyeOff size={18}/>}/></button></span></label>
      <button className={primary+' w-full'} disabled={busy}>{signUp?'Create free account':'Sign in'}</button>
     </form>
     <button className="mt-4 text-sm text-[var(--cc-link)]" onClick={()=>setSignUp(!signUp)}>{signUp?'Already registered? Sign in':'Create your account'}</button>

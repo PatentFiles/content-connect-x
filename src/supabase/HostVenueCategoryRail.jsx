@@ -2,7 +2,8 @@
  * dropdown checkboxes and full Filters share the exact same controlled IDs.
  */
 import React,{useEffect,useRef,useState} from 'react';
-import {Check,ChevronDown,X} from 'lucide-react';
+import {Check,ChevronDown,ChevronUp,X} from 'lucide-react';
+import InteractionIcon from './InteractionIcon';
 import {HOST_VENUE_CATEGORIES,HOST_VENUE_QUICK_LINKS} from './hostVenueCategories.mjs';
 
 function VenueArtwork({item}){
@@ -43,8 +44,8 @@ export default function HostVenueCategoryRail({selectedTypes=[],onChangeTypes=(_
      return <button key={item.id} type="button" aria-pressed={active}
       aria-label={'Toggle '+item.label.toLowerCase()+' venues'}
       onClick={()=>toggle(item.id)}
-      className={'relative flex min-h-[112px] min-w-0 flex-col items-center justify-start gap-1 rounded-xl border px-1.5 py-2 text-center text-[11px] font-semibold leading-4 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12698f] sm:min-h-[122px] sm:px-2 sm:text-xs '+(active?'border-[#12698f] bg-[#e8f5fc] text-[#12698f] shadow-sm':'border-[#e1e9ef] bg-white text-[#435c6d] hover:border-[#91bdd5] hover:shadow-sm')}>
-      {active&&<span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#12698f] text-white"><Check size={13} aria-hidden="true"/></span>}
+      className={'cx-confirm relative flex min-h-[112px] min-w-0 flex-col items-center justify-start gap-1 rounded-xl border px-1.5 py-2 text-center text-[11px] font-semibold leading-4 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12698f] sm:min-h-[122px] sm:px-2 sm:text-xs '+(active?'border-[#12698f] bg-[#e8f5fc] text-[#12698f] shadow-sm':'border-[#e1e9ef] bg-white text-[#435c6d] hover:border-[#91bdd5] hover:shadow-sm')}>
+      {active&&<span className="cx-confirm-mark absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#12698f] text-white"><Check size={13} aria-hidden="true"/></span>}
       <VenueArtwork item={item}/>
       <span className="min-w-0 break-words">{item.label}</span>
      </button>;
@@ -59,11 +60,11 @@ export default function HostVenueCategoryRail({selectedTypes=[],onChangeTypes=(_
      onClick={()=>setOpen(value=>!value)}
      className="mt-2 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-[#cbdde8] bg-white px-3 text-left text-sm text-[#193246] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12698f]">
      <span className="min-w-0 truncate">{selectedLabel}</span>
-     <ChevronDown size={17} className={'shrink-0 transition-transform '+(open?'rotate-180':'')} aria-hidden="true"/>
+     <InteractionIcon active={open} off={<ChevronDown size={17}/>} on={<ChevronUp size={17}/>}/>
     </button>
     {open&&<div id="ccx-venue-category-options" ref={dropdownRef} role="group"
      aria-label="Select multiple property types"
-     className="absolute left-0 top-full z-40 mt-2 w-full max-h-[min(65vh,450px)] overflow-y-auto overscroll-contain rounded-xl border border-[#bcd3e1] bg-white p-2 shadow-2xl">
+     className="cx-reveal absolute left-0 top-full z-40 mt-2 w-full max-h-[min(65vh,450px)] overflow-y-auto overscroll-contain rounded-xl border border-[#bcd3e1] bg-white p-2 shadow-2xl">
      <div className="flex items-center justify-between gap-3 border-b border-[#e3ecf2] px-2 py-2">
       <span className="text-xs font-semibold text-[#3d6177]">{selectedTypes.length} selected</span>
       <button type="button" onClick={()=>onChangeTypes([])} disabled={!selectedTypes.length}

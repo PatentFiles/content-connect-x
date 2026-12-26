@@ -7,6 +7,7 @@ import {isDemoActive} from '../demo/demoRuntime.mjs';
  */
 import React,{useEffect,useMemo,useState} from 'react';
 import {Search,SlidersHorizontal,Map,MapPin,Users,Home,Building2,Warehouse,Camera,Clapperboard,TreePine,Hotel,Landmark,ChevronRight,X,Tag} from 'lucide-react';
+import useInteractionDialogFocus from './useInteractionDialogFocus';
 import HostRoadMap from './HostRoadMap';
 import {VENUE_ARTWORK} from './hostMapPresentation.mjs';
 import GeoLocationSelect,{EMPTY_GEO} from './GeoLocationSelect';
@@ -30,6 +31,8 @@ const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD
 const DEFAULT_FILTERS={types:[],minPrice:'',maxPrice:'',amenities:[],access:[],language:'',use:''};
 function FilterModal({value,onChange,onClose,onApply,matching}){
  const [local,setLocal]=useState({...value,types:[...value.types],amenities:[...value.amenities],access:[...value.access]});
+ const dialogRef=React.useRef(null);
+ useInteractionDialogFocus(dialogRef,true);
  useEffect(()=>{
   const onKey=e=>{if(e.key==='Escape')onClose();};
   document.addEventListener('keydown',onKey);const prev=document.body.style.overflow;document.body.style.overflow='hidden';
@@ -38,7 +41,7 @@ function FilterModal({value,onChange,onClose,onApply,matching}){
  const toggle=(key,id)=>setLocal(f=>({...f,[key]:f[key].includes(id)?f[key].filter(x=>x!==id):[...f[key],id]}));
  const count=local.types.length+local.amenities.length+local.access.length+Number(Boolean(local.language))+Number(Boolean(local.use))+Number(local.minPrice!=='')+Number(local.maxPrice!=='');
  return <div className="fixed inset-0 z-[100] grid place-items-center bg-[#061622a8] p-3 backdrop-blur-[2px]" role="presentation" onClick={onClose}>
-  <section className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-[26px] bg-white text-[#193246] shadow-2xl"
+  <section ref={dialogRef} className="cx-dialog-stage flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-[26px] bg-white text-[#193246] shadow-2xl"
    role="dialog" aria-modal="true" aria-label="Filter production venues" onClick={e=>e.stopPropagation()}>
    <div className="flex items-center justify-between border-b border-[#e2e8ed] px-6 py-5">
     <h2 className="text-lg font-extrabold">Filters</h2><button type="button" className="grid h-10 w-10 place-items-center rounded-full hover:bg-[#f1f5f7]" onClick={onClose} aria-label="Close filters"><X size={20}/></button>
@@ -46,7 +49,7 @@ function FilterModal({value,onChange,onClose,onApply,matching}){
    <div className="space-y-6 overflow-y-auto p-6">
     <section className="space-y-3"><h3 className="font-semibold">Type of production space</h3>
      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{kinds.map(({id,label,image,Icon})=><button type="button" key={id} aria-pressed={local.types.includes(id)}
-      onClick={()=>toggle('types',id)} className={'flex min-h-[72px] items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm '+(local.types.includes(id)?'border-[#12698f] bg-[#e9f5fc]':'border-[#dbe6ec]')}>
+      onClick={()=>toggle('types',id)} className={'cx-confirm flex min-h-[72px] items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm '+(local.types.includes(id)?'border-[#12698f] bg-[#e9f5fc]':'border-[#dbe6ec]')}>
       {image?<img src={image} alt="" loading="lazy" decoding="async"
        className="h-11 w-11 shrink-0 object-contain" />:<Icon size={21} className="shrink-0 text-[#12698f]"/>}
       <span>{label}</span></button>)}</div>
@@ -141,7 +144,7 @@ export default function MarketplaceExplore({items=[],busy=false,onSearch=(_filte
   </div>}
   <HostVenueCategoryRail selectedTypes={filters.types} onChangeTypes={types=>{const next={...filters,types};setFilters(next);apply(next);}}/>
    <button type="button" className="venue-search-summary lg:hidden" aria-expanded={searchOpen} aria-controls={'venue-search-'+site} onClick={()=>setSearchOpen(v=>!v)}><span className="flex items-center justify-between gap-3"><strong className="flex items-center gap-2 text-sm"><Search size={18}/>Search locations, dates &amp; crew</strong><ChevronRight size={18} className={searchOpen?'rotate-90':''}/></span><span className="mt-1 block text-xs text-[#627789]">{geo.city||geo.state||geo.country||'Choose location'} · {from?(from+(to?' to '+to:'')):'Choose dates'} · {count?count+' crew':'Add crew'}</span></button>
-   <form id={'venue-search-'+site} className={panel+' venue-search-card relative gap-3 lg:grid-cols-[2.4fr_1fr_1fr_1.2fr_auto] lg:items-end '+(searchOpen?'grid':'hidden lg:grid')} onSubmit={e=>{e.preventDefault();apply();setSearchOpen(false);}}>
+   <form id={'venue-search-'+site} className={panel+' venue-search-card relative gap-3 lg:grid-cols-[2.4fr_1fr_1fr_1.2fr_auto] lg:items-end '+(searchOpen?'cx-reveal grid':'hidden lg:grid')} onSubmit={e=>{e.preventDefault();apply();setSearchOpen(false);}}>
     <div className="space-y-2">
      <label className="text-xs font-bold">Where</label>
      <GeoLocationSelect idPrefix={'discovery-'+site} compact allowAny value={geo} onChange={setGeo}/>
@@ -151,7 +154,7 @@ export default function MarketplaceExplore({items=[],busy=false,onSearch=(_filte
     <div className="relative">
      <span className="mb-2 block text-xs font-bold">Who</span>
      <button type="button" className={secondary+' w-full justify-between'} onClick={()=>setCrewOpen(v=>!v)} aria-expanded={crewOpen}><Users size={16}/>{count?count+' crew members':'Add crew'}<ChevronRight size={16}/></button>
-     {crewOpen&&<div className="absolute right-0 top-full z-20 mt-2 w-[min(340px,90vw)] rounded-2xl border border-[#e0e8ef] bg-white p-4 shadow-xl">
+     {crewOpen&&<div className="cx-crew-popover cx-reveal absolute right-0 top-full z-20 mt-2 w-[min(340px,90vw)] rounded-2xl border border-[#e0e8ef] bg-white p-4 shadow-xl">
       <h3 className="mb-3 text-sm font-semibold">Production team attending</h3>
       {crewRoles.map(([id,label])=><div key={id} className="flex min-h-12 items-center justify-between border-b border-[#f0f2f5] text-sm">
        <span>{label}</span><div className="flex items-center gap-3">
@@ -164,13 +167,13 @@ export default function MarketplaceExplore({items=[],busy=false,onSearch=(_filte
       <button type="button" className={primary+' mt-4 w-full'} onClick={()=>setCrewOpen(false)}>Done · {count} attendees</button>
      </div>}
     </div>
-    <button type="submit" disabled={busy} className={primary}><Search size={18}/> Search</button>
+    <button type="submit" disabled={busy} aria-busy={busy} className={primary}><Search size={18}/> {busy?'Searching…':'Search'}</button>
    </form>
    <div className="flex flex-wrap items-center justify-between gap-3">
     <div className="flex flex-wrap gap-2">
      <button type="button" className={secondary} onClick={()=>setFilterOpen(true)}><SlidersHorizontal size={16}/> Filters</button>
      <label className="flex items-center gap-2 rounded-full border border-[#d5e2e9] bg-white px-3 text-sm font-semibold">Rate <select className="bg-transparent p-2" value={rateUnit} onChange={e=>setRateUnit(e.target.value)}><option value="day">Daily</option><option value="hour">Hourly</option></select></label>
-     <button type="button" className={secondary} aria-pressed={showMap} onClick={()=>setShowMap(x=>!x)}><Map size={16}/>{showMap?'Show properties':'Show map'}</button>
+     <button type="button" className={secondary+' cx-confirm'} aria-pressed={showMap} onClick={()=>setShowMap(x=>!x)}><Map size={16}/>{showMap?'Show properties':'Show map'}</button>
      {filters.amenities.length+filters.access.length>0&&<span className="inline-flex items-center rounded-full bg-[#eaf5fb] px-3 text-xs font-semibold">{filters.amenities.length+filters.access.length} property features</span>}
      {filters.types.length>0&&<span className="inline-flex items-center rounded-full bg-[#eaf5fb] px-3 text-xs font-semibold">{filters.types.length} property types</span>}
     </div>
@@ -180,8 +183,9 @@ export default function MarketplaceExplore({items=[],busy=false,onSearch=(_filte
     Selected dates {from||'—'} to {to||'—'}. Search verifies property-local blocked/held dates; submit a booking request to recheck the exact live quote.
    </p>}
    <div className={'venue-results-layout grid min-w-0 gap-5 '+(showMap?'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]':'')} data-map-open={String(showMap)}>
-    <section className={"min-w-0 space-y-4 "+(showMap?"hidden lg:block":"")} aria-label="Venue search results">
+    <section className={"min-w-0 space-y-4 "+(showMap?"hidden lg:block":"")} aria-label="Venue search results" aria-busy={busy}>
      <h3 className="font-bold">{data.length} {demo?'':'approved '}spaces{geo.city?' in '+geo.city:''}</h3>
+     <p role="status" aria-live="polite" className="cx-async-status text-[#627789]" data-busy={String(busy)}>{busy?'Updating spaces…':''}</p>
      {data.length===0?<div className={panel+' p-8 text-center'}>
       <Search className="mx-auto mb-3 text-[#12698f]" size={35}/>
       <h4 className="font-bold">No matching venues for these filters</h4>

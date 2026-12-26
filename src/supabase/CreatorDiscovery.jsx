@@ -1,6 +1,8 @@
 /** Local discovery and independent city search share the same profile card/favorites. */
 import ConnectFeed from './ConnectFeed';
 import {DISCOVERY_CATEGORIES} from './CategoryArtwork';
+import useInteractionDialogFocus from './useInteractionDialogFocus';
+import InteractionIcon from './InteractionIcon';
 import DiscoveryCategoryGrid from './DiscoveryCategoryGrid';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Search,SlidersHorizontal,RefreshCw,X,ChevronDown,ChevronUp} from 'lucide-react';
@@ -32,7 +34,8 @@ export default function CreatorDiscovery({user,approved,paid,mode='discovery',on
  const [working,setWorking]=useState(false),[searched,setSearched]=useState(false),[more,setMore]=useState(false),[offset,setOffset]=useState(0);
  const [selectedTab,setSelectedTab]=useState('about');
  const [error,setError]=useState(''),[favoriteError,setFavoriteError]=useState(''),[selected,setSelected]=useState(null),[socials,setSocials]=useState({}),[contactNotice,setContactNotice]=useState(''),[contactBusy,setContactBusy]=useState(false);
- const sequence=useRef(0),favoriteLocks=useRef(new Set());
+ const sequence=useRef(0),favoriteLocks=useRef(new Set()),profileDialogRef=useRef(null);
+ useInteractionDialogFocus(profileDialogRef,Boolean(selected));
  const loadSaved=useCallback(async()=>{const {data,error:failure}=await supabase.from('creator_favorites').select('creator_id').eq('user_id',user.id).order('created_at',{ascending:false});if(failure)throw failure;const ids=(data||[]).map(row=>row.creator_id);setSaved(ids);return ids;},[user.id]);
  const search=async(next=filters,append=false)=>{
   if(!approved)return;const requestId=++sequence.current;setWorking(true);setError('');
@@ -76,9 +79,9 @@ export default function CreatorDiscovery({user,approved,paid,mode='discovery',on
    {mode!=='favorites'&&<form className={panel+' space-y-4'} data-discovery-filters="true" onSubmit={e=>{e.preventDefault();void search(filters);setFiltersOpen(false);}}>
     <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 text-left" aria-controls="ccx-discovery-filter-fields" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>
      <span className="flex items-center gap-2"><SlidersHorizontal size={17}/><span className="font-semibold">Discovery filters</span></span>
-     {filtersOpen?<ChevronUp size={18}/>:<ChevronDown size={18}/>}
+     <InteractionIcon active={filtersOpen} off={<ChevronDown size={18}/>} on={<ChevronUp size={18}/>}/>
     </button>
-    {filtersOpen&&<div id="ccx-discovery-filter-fields" className="space-y-4"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div id="ccx-discovery-filter-fields" className="cx-expand" data-expanded={String(filtersOpen)}><div><div className="space-y-4"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
     <label className="text-sm">Name<input className={input+' mt-2'} value={filters.query} onChange={e=>change('query',e.target.value)} placeholder="Display name"/></label>
     <label className="text-sm">Professional role<select className={input+' mt-2'} value={filters.role} onChange={e=>change('role',e.target.value)}><option value="">All roles</option>{roleOptions.filter(([key])=>key!=='host').map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
     <div className="md:col-span-3">
@@ -87,6 +90,7 @@ export default function CreatorDiscovery({user,approved,paid,mode='discovery',on
      }} onChange={location=>setFilters(old=>({...old,country:location.country,
       state:location.state,city:location.city}))}/>
     </div>
+    </div><details className="cx-advanced" onInvalid={event=>{event.currentTarget.open=true;}}><summary>More filters <span className="text-xs font-normal text-[var(--cc-text-secondary)]">Optional</span></summary><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
     <label className="text-sm">Content type (opt-in profiles)<select className={input+' mt-2'} value={filters.category} onChange={e=>change('category',e.target.value)}><option value="">All categories</option>{contentCategories.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
     {mode!=='favorites'&&<label className="text-sm">Gender identity (opt-in profiles)<select className={input+' mt-2'} value={filters.gender} onChange={e=>setFilters(old=>({...old,gender:e.target.value,min_penis_inches:'',max_penis_inches:'',circumcision:'',breast_size:''}))}><option value="">All / not specified</option>{genderOptions.filter(([key])=>key&&key!=='self_describe').map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>}
     <label className="text-sm">Sexual orientation<select className={input+' mt-2'} value={filters.orientation} onChange={e=>change('orientation',e.target.value)}><option value="">Any orientation</option>{orientationOptions.filter(([key])=>['straight','gay','lesbian','bisexual','pansexual','queer','asexual','questioning'].includes(key)).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
@@ -109,16 +113,16 @@ export default function CreatorDiscovery({user,approved,paid,mode='discovery',on
     {filters.gender==='woman'&&<label className="text-sm">Breast size (self-reported)<select className={input+' mt-2'} value={filters.breast_size} onChange={e=>change('breast_size',e.target.value)}><option value="">Any / not specified</option>{['AA','A','B','C','D','DD','DDD','E','F','G','H','I','J','K+'].map(size=><option key={size} value={size}>{size}</option>)}</select></label>}
     <p className="text-xs text-[var(--cc-text-secondary)] sm:col-span-2 lg:col-span-3">Sensitive filters search only details members explicitly choose to share with other verified members. Age is self-reported profile age, not the identity document's date of birth. Leave location fields blank to search broadly, or specify country, state or city individually.</p>
 
-   </div><div className="flex flex-wrap gap-2"><button className="ccx-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5" disabled={working}><Search size={17}/>{working?'Searching…':'Search people'}</button><button type="button" className="ccx-secondary rounded-lg px-4 py-2.5" onClick={reset} disabled={working}>{mode==='discovery'?'Reset to my city':'Reset filters'}</button></div></div>}</form>}
+   </div></details><div className="flex flex-wrap gap-2"><button className="ccx-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5" disabled={working} aria-busy={working}><Search size={17}/>{working?'Searching…':'Search people'}</button><button type="button" className="ccx-secondary rounded-lg px-4 py-2.5" onClick={reset} disabled={working}>{mode==='discovery'?'Reset to my city':'Reset filters'}</button></div></div></div></div></form>}
    {!paid&&mode!=='favorites'&&<p className="text-sm text-[var(--cc-text-secondary)]">Free members can browse and save profiles worldwide. Upgrade to Premium for messages, connections, shared social links and new collaborations.</p>}
    {error&&<p role="alert" className={panel+' text-red-800'}>{error}</p>}{favoriteError&&<p role="alert" className={panel+' text-red-800'}>Favorites could not be updated: {favoriteError}</p>}
-   {working&&<p role="status" className="text-sm text-[var(--cc-text-secondary)]">Loading profiles…</p>}
+   <p role="status" aria-live="polite" className="cx-async-status text-[var(--cc-text-secondary)]" data-busy={String(working)}>{working?'Loading profiles…':searched&&!error?results.length+' profiles shown':''}</p>
    {searched&&!results.length&&!working&&!error&&<div className={panel+' text-sm text-[var(--cc-text-secondary)]'}>{mode==='favorites'?'No saved profiles are available. Use the heart on a Discovery card.':'No matching profiles found. Try a different city or broader filters.'}</div>}
-   <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{results.map(p=><MemberDiscoveryCard key={p.id} person={p} saved={saved.includes(p.id)} busy={favoriteBusy.includes(p.id)} canFavorite={p.id!==user.id} onFavorite={()=>void toggle(p.id)} onClick={()=>openProfile(p)}/>)}</div>
+   <div aria-busy={working} className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{results.map(p=><MemberDiscoveryCard key={p.id} person={p} saved={saved.includes(p.id)} busy={favoriteBusy.includes(p.id)} canFavorite={p.id!==user.id} onFavorite={()=>void toggle(p.id)} onClick={()=>openProfile(p)}/>)}</div>
    {mode==='discovery'&&paid&&<AIMatchSuggestions/>}
    <SponsorshipSlot placement="feed"/>
    {more&&<button type="button" className="ccx-primary rounded-xl px-5 py-3" disabled={working} onClick={()=>void search(applied,true)}>Load more</button>}
-   {selected&&<div role="dialog" aria-modal="true" aria-label="Public professional profile" className="fixed inset-0 z-[100] grid place-items-center bg-black/80 p-4" onClick={()=>setSelected(null)}><section className={'ccx-surface max-h-[85dvh] w-full space-y-4 overflow-y-auto p-6 '+(selectedTab==='about'?'max-w-lg':'max-w-5xl')} onClick={e=>e.stopPropagation()}>
+   {selected&&<div ref={profileDialogRef} role="dialog" aria-modal="true" aria-label="Public professional profile" className="fixed inset-0 z-[100] grid place-items-center bg-black/80 p-4" onClick={()=>setSelected(null)}><section className={'cx-dialog-stage ccx-surface max-h-[85dvh] w-full space-y-4 overflow-y-auto p-6 '+(selectedTab==='about'?'max-w-lg':'max-w-5xl')} onClick={e=>e.stopPropagation()}>
     <header className="flex items-start justify-between gap-3"><div><h3 className="text-xl font-semibold">{selected.display_name}</h3><p className="mt-1 text-sm text-[var(--cc-link)]">{roleNames[selected.role_type]||selected.role_type}</p></div><button type="button" className="p-2" aria-label="Close profile" onClick={()=>setSelected(null)}><X size={20}/></button></header>
     <nav className="flex flex-wrap gap-2 border-b border-[var(--cc-border)] pb-2" role="tablist" aria-label="Member profile sections">
      {[['about','About me'],['photos','Photos'],['videos','Videos']].map(([key,label])=><button type="button" key={key}

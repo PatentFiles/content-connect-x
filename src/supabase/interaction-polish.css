@@ -1,0 +1,81 @@
+/* Shared interaction system. Brand tokens, permissions and data operations stay unchanged.
+ * Motion is feedback, continuity or focus, never a prerequisite for interaction.
+ */
+:root {
+  --cx-motion-fast: 110ms;
+  --cx-motion-state: 200ms;
+  --cx-motion-panel: 270ms;
+  --cx-motion-ease: cubic-bezier(.2,.75,.25,1);
+}
+.cx-icon-swap { display:inline-grid; flex:none; place-items:center; vertical-align:middle; }
+.cx-icon-swap > span { grid-area:1/1; display:grid; place-items:center; }
+.cx-icon-swap[data-active="false"] > span:last-child,
+.cx-icon-swap[data-active="true"] > span:first-child { opacity:0; }
+.cx-icon-swap[data-active="false"] > span:first-child,
+.cx-icon-swap[data-active="true"] > span:last-child { opacity:1; }
+.cx-expand { display:grid; grid-template-rows:0fr; min-width:0; }
+.cx-expand > div { min-height:0; min-width:0; overflow:hidden; visibility:hidden; }
+.cx-expand[data-expanded="true"] { grid-template-rows:1fr; }
+.cx-expand[data-expanded="true"] > div { visibility:visible; }
+.cx-advanced { border-top:1px solid var(--cc-border); padding-top:.75rem; }
+.cx-advanced > summary { min-height:44px; display:flex; align-items:center; gap:.5rem; cursor:pointer; font-weight:600; }
+.cx-advanced > summary::-webkit-details-marker { display:none; }
+.cx-advanced > summary::after { content:"+"; margin-inline-start:auto; font-size:1.25rem; }
+.cx-advanced[open] > summary::after { content:"−"; }
+.cx-advanced > div { padding-block:.5rem .75rem; }
+.cx-gallery-gesture { overflow:hidden; }
+.cx-gallery-gesture > img { touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-drag:none; cursor:grab; }
+.cx-gallery-gesture > img[data-dragging="true"] { cursor:grabbing; }
+.cx-async-status { display:flex; align-items:center; gap:.6rem; min-height:1.5em; font-size:.875rem; }
+.cx-async-status:empty { min-height:0;margin-block:0; }
+.cx-async-status[data-busy="true"]::before { content:""; flex:0 0 12px; width:12px; height:12px; border-radius:100%; border:2px solid currentColor; border-inline-end-color:transparent; }
+:where(.ccx-original-shell,.ccx-app,.oh-app,.host-connect-theme,.oh-dialog) :is(button[aria-label],button[aria-pressed],button[aria-expanded],button[role="tab"],button[role="switch"]) {
+  touch-action:manipulation;
+}
+@media (pointer:coarse) {
+  :where(.ccx-original-shell,.ccx-app,.oh-app,.host-connect-theme,.oh-dialog) :is(button[aria-label]:not(.oh-mosaic-photo),button[aria-pressed],button[aria-expanded],button[role="tab"],button[role="switch"]) { min-height:44px; }
+  :where(.ccx-original-shell,.ccx-app,.oh-app,.host-connect-theme,.oh-dialog) :is(button[aria-label]):has(> svg:only-child) { min-width:44px; }
+  /* Seven-column dates must fit even at 320 CSS px; never overlap targets. */
+  [data-host-date-range] button[aria-pressed] { min-width:0; }
+}
+@media (max-width:600px) {
+  .cx-crew-popover { position:relative; inset:auto; width:100%; max-width:100%; }
+  .cx-dialog-stage[role="dialog"] { max-height:calc(100dvh - 1.5rem); }
+  .cx-crew-popover button[aria-label] { min-width:44px; min-height:44px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :where(.ccx-original-shell,.ccx-app,.oh-app,.host-connect-theme,.oh-dialog) :is(button[aria-pressed],button[aria-expanded],button[role="tab"],button[role="switch"],.ccx-primary,.ccx-secondary,.oh-primary,.oh-secondary):not(:disabled) {
+    transition:background-color var(--cx-motion-fast),border-color var(--cx-motion-fast),box-shadow var(--cx-motion-fast),color var(--cx-motion-fast),scale var(--cx-motion-fast) var(--cx-motion-ease);
+  }
+  :where(.ccx-original-shell,.ccx-app,.oh-app,.host-connect-theme,.oh-dialog) :is(button[aria-pressed],button[role="tab"],button[role="switch"],.ccx-primary,.ccx-secondary,.oh-primary,.oh-secondary):not(:disabled):active { scale:.975; }
+  /* State confirmation is driven by committed selected state, not by a click or request. */
+  .cx-confirm[aria-pressed="true"] > svg,
+  .cx-confirm[aria-pressed="true"] .cx-confirm-mark,
+  .cx-confirm[aria-checked="true"] .cx-confirm-mark { animation:cx-state-pulse var(--cx-motion-panel) var(--cx-motion-ease); transform-origin:center; }
+  .cx-confirm[aria-pressed="true"]:not(:has(> svg,.cx-confirm-mark)) { animation:cx-selected-settle var(--cx-motion-panel) var(--cx-motion-ease); }
+  .cx-icon-swap > span { transition:opacity var(--cx-motion-state) var(--cx-motion-ease),filter var(--cx-motion-state) var(--cx-motion-ease); }
+  .cx-icon-swap[data-active="false"] > span:last-child,
+  .cx-icon-swap[data-active="true"] > span:first-child { filter:blur(2px); }
+  .cx-expand { transition:grid-template-rows var(--cx-motion-state) var(--cx-motion-ease); }
+  .cx-expand[data-expanded="true"] > div { animation:cx-mask-in var(--cx-motion-state) var(--cx-motion-ease); }
+  .cx-reveal,.cx-advanced[open] > div { animation:cx-mask-in var(--cx-motion-state) var(--cx-motion-ease); }
+  .oh-dialog[open] .oh-dialog-shell,
+  [role="dialog"] > .cx-dialog-stage,.cx-dialog-stage[role="dialog"] { animation:cx-focus-in var(--cx-motion-panel) var(--cx-motion-ease); transform-origin:center; }
+  .oh-dialog[open]::backdrop { animation:cx-backdrop-in var(--cx-motion-state) ease-out; }
+  .cx-dialog-stage > header,.cx-dialog-stage > div:first-child,.oh-dialog[open] .oh-dialog-heading { animation:cx-focus-heading var(--cx-motion-state) var(--cx-motion-ease); }
+  .cx-gallery-gesture > img { transform:translateX(var(--cx-drag-x,0px)); transition:transform var(--cx-motion-panel) cubic-bezier(.18,.9,.33,1.08); }
+  .cx-gallery-gesture > img[data-dragging="true"] { transition:none; }
+  .cx-async-status[data-busy="true"]::before { animation:cx-spin .8s linear infinite; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cx-icon-swap > span,.cx-expand,.cx-expand > div,.cx-reveal,.cx-advanced > div,.cx-confirm,.cx-confirm-mark,.cx-gallery-gesture > img,.cx-dialog-stage,.oh-dialog-shell,.oh-dialog-heading,.cx-async-status::before {
+    animation:none!important; transition:none!important; transform:none!important; filter:none!important;
+  }
+}
+@keyframes cx-state-pulse { 0%{scale:.88} 52%{scale:1.12} 100%{scale:1} }
+@keyframes cx-selected-settle { 0%{scale:.985} 55%{scale:1.012} 100%{scale:1} }
+@keyframes cx-mask-in { from{clip-path:inset(0 0 8% 0 round 6px);opacity:.65} to{clip-path:inset(0);opacity:1} }
+@keyframes cx-focus-in { from{opacity:.6;transform:translateY(8px) scale(.985)} to{opacity:1;transform:none} }
+@keyframes cx-focus-heading { from{opacity:.7} to{opacity:1} }
+@keyframes cx-backdrop-in { from{opacity:0} to{opacity:1} }
+@keyframes cx-spin { to{rotate:360deg} }

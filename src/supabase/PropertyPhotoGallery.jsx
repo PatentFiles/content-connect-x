@@ -2,6 +2,7 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {UploadCloud,Images,ImageIcon,X,ChevronLeft,ChevronRight,Trash2,Loader2} from 'lucide-react';
 import HostDialog from './HostDialog';
+import {photoSwipeOffset,photoSwipeIndex} from './photoSwipe.mjs';
 import {hostingAction,uploadHostingPhoto} from './hostingApi';
 import {mergePhotoSelection,photoKey} from './propertyPhotoPolicy.mjs';
 
@@ -109,7 +110,28 @@ export default function PropertyPhotoGallery({propertyId,title,photos=[],total=0
  useEffect(()=>{if(open)void load();return()=>{requestId.current++;};},[open,load]);
  const gallery=all.length?all:photos;
  const show=index=>{setSelected(index);setOpen(true);};
- const active=gallery[Math.min(selected,Math.max(0,gallery.length-1))];
+ const activeIndex=Math.min(selected,Math.max(0,gallery.length-1));
+ const active=gallery[activeIndex];
+ const gesture=useRef(null);
+ const startSwipe=event=>{
+  if(!event.isPrimary||event.button!==0)return;
+  gesture.current={id:event.pointerId,x:event.clientX,y:event.clientY};
+  try{event.currentTarget.setPointerCapture(event.pointerId);}catch{/* Pointer may already be gone. */}
+ };
+ const moveSwipe=event=>{
+  const start=gesture.current;if(!start||start.id!==event.pointerId)return;
+  const dx=event.clientX-start.x,dy=event.clientY-start.y;
+  if(Math.abs(dx)<Math.abs(dy)*1.4)return;
+  event.currentTarget.dataset.dragging='true';
+  event.currentTarget.style.setProperty('--cx-drag-x',photoSwipeOffset(dx,activeIndex,gallery.length)+'px');
+ };
+ const endSwipe=(event,commit)=>{
+  const start=gesture.current;if(!start||start.id!==event.pointerId)return;
+  gesture.current=null;
+  delete event.currentTarget.dataset.dragging;
+  event.currentTarget.style.removeProperty('--cx-drag-x');
+  if(commit)setSelected(photoSwipeIndex(event.clientX-start.x,event.clientY-start.y,activeIndex,gallery.length));
+ };
  return <>
   <div data-photo-count={photos.length} className={'oh-photo-mosaic '+(photos.length<5?'oh-photo-mosaic-small':'')}>
    {photos.slice(0,5).map((photo,index)=><button type="button" key={photo.id||index} className={'oh-mosaic-photo oh-mosaic-photo-'+index} onClick={()=>show(index)} aria-label={'Open photo '+(index+1)+' of '+title}>
@@ -120,15 +142,15 @@ export default function PropertyPhotoGallery({propertyId,title,photos=[],total=0
   </div>
   {open&&<HostDialog title={title+' · Photos'} subtitle="Approved property photography" onClose={()=>setOpen(false)} className="oh-gallery-dialog">
    {error&&<p role="alert" className="oh-inline-error">{error}</p>}
-   {active&&<div className="oh-gallery-stage"><img src={active.url} alt={active.caption||title}/>
+   {active&&<div className="oh-gallery-stage cx-gallery-gesture"><img src={active.url} alt={active.caption||title} draggable={false} onPointerDown={startSwipe} onPointerMove={moveSwipe} onPointerUp={event=>endSwipe(event,true)} onPointerCancel={event=>endSwipe(event,false)} onLostPointerCapture={event=>endSwipe(event,false)}/>
     <button type="button" className="oh-photo-step oh-photo-step-prev" disabled={selected===0} onClick={()=>setSelected(v=>Math.max(0,v-1))} aria-label="Previous full-size photo"><ChevronLeft size={22}/></button>
     <button type="button" className="oh-photo-step oh-photo-step-next" disabled={selected>=gallery.length-1} onClick={()=>setSelected(v=>Math.min(gallery.length-1,v+1))} aria-label="Next full-size photo"><ChevronRight size={22}/></button>
     <p className="oh-gallery-caption">{selected+1} / {Math.max(total,gallery.length)}{active.caption?' · '+active.caption:''}</p>
    </div>}
-   <div className="oh-all-photos-grid">{gallery.map((photo,index)=><button type="button" key={photo.id||index} onClick={()=>setSelected(index)} aria-label={'View photo '+(index+1)} aria-pressed={selected===index}>
+   <div className="oh-all-photos-grid">{gallery.map((photo,index)=><button type="button" key={photo.id||index} onClick={()=>setSelected(index)} aria-label={'View photo '+(index+1)} aria-pressed={selected===index} className="cx-confirm">
     <img src={photo.url} alt={photo.caption||'Property photo'} loading="lazy"/>
    </button>)}</div>
-   {next!==null&&next!==undefined&&<button type="button" className="oh-gallery-secondary" disabled={loading} onClick={()=>load(next)}>{loading?'Loading…':'Load more photos'}</button>}
+   {next!==null&&next!==undefined&&<button type="button" className="oh-gallery-secondary" disabled={loading} aria-busy={loading} onClick={()=>load(next)}>{loading?'Loading…':'Load more photos'}</button>}
   </HostDialog>}
  </>;
 }
