@@ -33,11 +33,11 @@ test('changing the assigned directions rejected',()=>assert.throws(()=>validateC
 test('instant fabricated timing rejected',()=>{const c=captureFixture();c.frames[2].timestamp=4500;assert.throws(()=>validateCapture(c,{challenge_id:sessionId,directions:c.directions}));});
 test('underage message explains restriction and review',()=>assert.match(publicMessage('age_restricted','under_18','2028-01-02'),/not permitted.*2028-01-02.*request a review/));
 
-function harness({user={id:userId,email_confirmed_at:'2026-11-01'},adminRole=false,enabled=true,reportOverride,sessionOverride,admitted=false,assuranceLevel='aal1'}={}){
+function harness({user={id:userId,email_confirmed_at:'2026-11-01'},adminRole=false,enabled=true,reportOverride,sessionOverride,admitted=false,assuranceLevel='aal1',biometricConsent=true}={}){
  const {session,report}=fixture();Object.assign(session,sessionOverride||{});
  const calls=[];const rows={account_security:[{user_id:userId,admin:adminRole,banned:false,suspended:false}],ccx_idv_config:[{singleton:true,enabled,notice_text:'Synthetic notice for offline tests only.',notice_version:'fixture',supported_countries:['US'],worker_origin:'https://ccx-test.up.railway.app'}],ccx_idv_sessions:[session],ccx_idv_accounts:[],ccx_signup_birth_declarations:[{user_id:userId,date_of_birth:'1990-05-20'}],member_profiles:[{id:userId,real_name:'Jane Anne Doe'}],ccx_idv_review_cases:session.review_requested_at?[{session_id:sessionId,status:'queued',disposition:null}]:[],member_admissions:admitted?[{id:'fixture',user_id:userId}]:[]};
  const db={from(table){const filters=[];let mode='select',record;const q={select(){return q;},eq(k,v){filters.push(r=>r[k]===v);return q;},order(){return q;},limit(){return q;},single(){return q;},maybeSingle(){return q;},insert(v){mode='insert';record=v;return q;},then(resolve){calls.push({table,mode,record});const selected=(rows[table]||[]).filter(r=>filters.every(f=>f(r)));return Promise.resolve({data:mode==='insert'?null:selected[0]||null,error:null}).then(resolve);}};return q;},
- rpc(name,args){calls.push({rpc:name,args});if(name==='ccx_idv_maintenance_authorized')return Promise.resolve({data:false,error:null});if(name==='ccx_idv_transition'){
+ rpc(name,args){calls.push({rpc:name,args});if(name==='connectx_has_consent')return Promise.resolve({data:biometricConsent,error:null});if(name==='ccx_idv_maintenance_authorized')return Promise.resolve({data:false,error:null});if(name==='ccx_idv_transition'){
   if(args.p_action==='begin')return Promise.resolve({data:{...session,status:'processing'},error:null});
   if(args.p_action==='finish')return Promise.resolve({data:{...session,status:args.p_data.checks_passed?'approved':'review_required'},error:null});
   if(args.p_action==='fail')return Promise.resolve({data:{...session,status:'retryable_error'},error:null});
@@ -162,4 +162,10 @@ test('admin identity AAL2 comes from Supabase Auth verification, not UI metadata
  assert.match(code,/mfa\.getAuthenticatorAssuranceLevel\(/);
  assert.match(code,/getUser\(/);
  assert.match(code,/authorization\.slice\(7\)/);
+});
+
+for(const action of ['start','submit','retake','confirm_name'])test('missing biometric release blocks '+action+' before sensitive writes',async()=>{
+ const h=harness({biometricConsent:false});
+ const response=await h.invoke({action,session_id:sessionId,consent:true,document_type:'drivers_license',issuing_country:'US',legal_name:'Jane Anne Doe',notice_version:'fixture'});
+ assert.equal(response.status,403);assert.equal(h.calls.some(c=>c.rpc==='ccx_idv_transition'||c.mode==='insert'),false);
 });

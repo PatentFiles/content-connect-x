@@ -33,6 +33,10 @@ jobs:
           echo "CONNECTX_TEST_PG_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
       - name: Real encrypted-file restore and authorization fixtures
         run: npm run test:assurance
+      - name: Legal lifecycle and privacy authorization
+        run: npm run test:legal
+      - name: Legal policy and rights interfaces
+        run: npm run test:legal:browser
       - name: Responsive evidence workspace and install controls
         run: npm run test:assurance:browser
       - name: Source quality receipt
@@ -42,6 +46,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: assurance-evidence-${{ github.sha }}
-          path: artifacts/assurance/
+          path: |
+            artifacts/assurance/
+            legal/
+            src/legal/catalog.json
+            docs/LEGAL_PRIVACY_RELEASE_2026-12-28.md
           if-no-files-found: error
           retention-days: 30

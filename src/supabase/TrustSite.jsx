@@ -1,3 +1,6 @@
+import LegalDocument from './LegalDocument';
+import LegalCenter from './LegalCenter';
+import PrivacyRequests from './PrivacyRequests';
 import React,{useEffect,useRef,useState} from 'react';
 import {supabase} from '@/api/supabaseClient';
 import {TRUST_LINKS,TRUST_PAGES} from './trustContent.mjs';
@@ -138,13 +141,12 @@ export default function TrustSite({children}){
  if(!legalPage)return <>{children}<TrustFooter homePage={path===''}/></>;
  const formKind={copyright:'copyright','content-removal':'ncii',support:'support',privacy:'privacy',accessibility:'accessibility',affiliates:'affiliate','law-enforcement':'law_enforcement'}[slug]||(page&&!['cookies','review'].includes(slug)?'support':null);
  return <div className="ccx-trust-layout"><header className="ccx-trust-header"><a className="ccx-trust-brand" href="/"><BrandWordmark brand="content"/></a><a href="/Dashboard">Return to workspace</a></header>
-  <main className="ccx-trust-page"><p className="ccx-trust-eyebrow">TRUST · PRIVACY · SUPPORT</p><h1>{page?.title||(slug==='cookies'?'Cookie preferences':slug==='review'?'Staff review':'Page not found')}</h1>
-   {!config?.policies_approved&&!['cookies','review'].includes(slug)&&<aside className="ccx-trust-draft"><strong>Pre-launch policy draft — operator and legal review required.</strong><p>This page is not a certification of worldwide compliance or a substitute for final terms. Public reporting is not active until the intake notice below confirms availability.</p></aside>}
-   {config?.legal_entity&&<p className="ccx-trust-operator">Operator: {config.legal_entity}{config.postal_address?' · '+config.postal_address:''}{emailLink(config.contact_email)&&<> · <a href={emailLink(config.contact_email)}>{config.contact_email}</a></>}</p>}
-   {page&&<article className="ccx-trust-copy"><p className="ccx-trust-intro">{page.intro}</p>{page.sections.map(([heading,body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}{slug==='anti-trafficking'&&<a className="ccx-trust-inline" href="/trust/content-removal">Go to Content removal & safety reports</a>}{slug==='content-removal'&&<p className="ccx-trust-small">Source: <a href="https://www.ftc.gov/business-guidance/resources/complying-take-it-down-act" target="_blank" rel="noopener noreferrer">FTC guidance on the TAKE IT DOWN Act</a>.</p>}</article>}
+  <main className="ccx-trust-page"><p className="ccx-trust-eyebrow">TRUST · PRIVACY · SUPPORT</p><h1>{page?.title||(slug==='cookies'?'Cookie preferences':slug==='review'?'Staff review':slug==='privacy-requests'?'Privacy requests':slug==='legal-center'?'Legal acknowledgments':'Page not found')}</h1>
+   {page&&<LegalDocument slug={slug}/>}
+   {slug==='privacy-requests'&&<PrivacyRequests/>}{slug==='legal-center'&&<LegalCenter/>}
    {slug==='law-enforcement'&&<p><a className="ccx-trust-inline" href="/law-enforcement-portal">Authorized agency portal sign-in</a></p>}
-   {slug==='cookies'&&<CookiePreferences/>}{slug==='review'&&<StaffReview/>}{formKind&&<RequestForm initialKind={formKind} originSlug={slug} config={config} configError={configError}/>}
-   {!page&&!['cookies','review'].includes(slug)&&<p>Choose a page from the footer below.</p>}
+   {slug==='cookies'&&<CookiePreferences/>}{slug==='review'&&<StaffReview/>}{formKind&&slug!=='privacy'&&<RequestForm initialKind={formKind} originSlug={slug} config={config} configError={configError}/>}
+   {!page&&!['cookies','review','privacy-requests','legal-center'].includes(slug)&&<p>Choose a page from the footer below.</p>}
   </main><TrustFooter legalPage/>
  </div>;
 }

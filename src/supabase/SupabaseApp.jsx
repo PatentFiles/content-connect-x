@@ -1,3 +1,4 @@
+import SignupLegal from './SignupLegal';
 /** Content ConnectX — Supabase application, backed by protected Edge Functions. */
 import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { liveSupabase as supabase, requireSupabase } from '@/api/supabaseClient';
@@ -54,6 +55,7 @@ const muted = 'text-[var(--cc-text-secondary)]';
 function ErrorMessage({message}) { return message ? <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{message}</p> : null; }
 
 export default function SupabaseApp() {
+  const [legalSignup,setLegalSignup]=useState(null);
   const [session,setSession] = useState(null);
   const [loading,setLoading] = useState(true);
   const [busy,setBusy] = useState(false);
@@ -233,13 +235,14 @@ export default function SupabaseApp() {
       const client=requireSupabase();
       if(signUp&&(fullName.trim().length<2||displayName.trim().length<2))throw Error('Enter your name and public display name.');
       if(signUp){
+        if(!legalSignup)throw Error('Read and acknowledge the current account agreements.');
         const age=signupDobResult(declaredDob);
         if(!age.eligible)throw Error(age.reason==='underage'?'You must be over 18 to register. Eligible accounts begin the day after the eighteenth birthday.':'Enter a valid date of birth.');
         if(!acceptAgeTerms)throw Error('Confirm your age and accept the registration terms before continuing.');
       }
       const {data,error:authError} = signUp
         ? await client.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin,
-            data:{full_name:fullName.trim(),display_name:displayName.trim(),declared_date_of_birth:declaredDob}}})
+            data:{full_name:fullName.trim(),display_name:displayName.trim(),declared_date_of_birth:declaredDob,...legalSignup}}})
         : await client.auth.signInWithPassword({email,password});
       if(authError) throw authError;
       if(signUp && !data.session) setNotice('Check your inbox to confirm your email, then sign in.');
@@ -360,9 +363,9 @@ export default function SupabaseApp() {
                   onChange={e=>setDeclaredDob(e.target.value)} required max={new Date().toISOString().slice(0,10)}/>
                 <span className="mt-1 block text-xs text-[var(--cc-text-secondary)]">You must be an adult. Your date of birth will be checked against your government-issued photo ID; a mismatch prevents automatic approval.</span>
               </label>
-              <label className="flex items-start gap-3 text-sm leading-6">
+              <SignupLegal onChange={setLegalSignup}/><label className="flex items-start gap-3 text-sm leading-6">
                 <input type="checkbox" checked={acceptAgeTerms} onChange={e=>setAcceptAgeTerms(e.target.checked)} required className="mt-1 h-5 w-5 shrink-0"/>
-                <span>I confirm I am at least 18 and that my legal name and birth date are accurate. I agree to the <a className="underline" href="/trust/terms">Terms of Service</a> and acknowledge the identity-verification, fraud-investigation and evidence-retention notice shown before ID upload.</span>
+                <span>I confirm that my legal name and birth date are accurate and that I satisfy the adult eligibility requirement. This declaration is not verified proof of age or consent to biometric processing.</span>
               </label>
             </>}
 

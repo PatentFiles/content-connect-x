@@ -39,7 +39,9 @@
     "demo:assets": "node scripts/marketing-assets.mjs",
     "test:assurance": "node --test tests/install-app.test.mjs tests/recovery-runner.test.mjs tests/assurance-controls.test.mjs && python scripts/test-assurance-database.py",
     "evidence:release": "node scripts/collect-assurance-evidence.mjs",
-    "test:assurance:browser": "node scripts/test-assurance-browser.mjs"
+    "test:assurance:browser": "node scripts/test-assurance-browser.mjs",
+    "test:legal": "node --test tests/legal-lifecycle.test.mjs && python scripts/test-legal-database.py",
+    "test:legal:browser": "node scripts/test-legal-browser.mjs"
   },
   "dependencies": {
     "@flagsmith/flagsmith": "12.5.0",

@@ -9,7 +9,7 @@ test('Host Connect public footer exposes all safety/legal destinations and curre
   assert.ok(source.includes('href="'+path+'"'),'Missing public host legal route '+path);
  assert.match(source,/\{new Date\(\)\.getFullYear\(\)\} Host Connect/);
  assert.doesNotMatch(source,/© 2027 Host Connect/);
- const trust=read('src/supabase/trustContent.mjs');
+ const trust=read('src/legal/catalog.json');
  for(const slug of ['terms','privacy','cookies','billing','content-removal','accessibility'])
   assert.ok(trust.includes(slug),'Missing configured trust copy: '+slug);
 });

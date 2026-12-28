@@ -40,7 +40,7 @@ test('every informational footer page has an actual support request intake path'
  const trust=read('src/supabase/TrustSite.jsx');
  const paths=new Set(TRUST_LINKS.map(([slug])=>slug));
  assert.ok(paths.has('affiliates')&&paths.has('content-removal')&&paths.has('billing'));
- for(const [slug] of TRUST_LINKS)if(!['cookies'].includes(slug))assert.ok(TRUST_PAGES[slug],slug);
+ for(const [slug] of TRUST_LINKS)if(!['cookies','privacy-requests','legal-center'].includes(slug))assert.ok(TRUST_PAGES[slug],slug);
  assert.match(trust,/href=\{'\/trust\/'\+slug\}/);
  assert.doesNotMatch(trust,/modal\.current\.showModal/);
  assert.match(trust,/page&&!\['cookies','review'\]\.includes\(slug\)\?['"]support['"]/);
