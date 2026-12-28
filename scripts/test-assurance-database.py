@@ -34,8 +34,10 @@ def check(platform,name,fn):fn();results.append({'platform':platform,'test':name
 try:
  run([binary('initdb'),'-D',str(base/'data'),'-U','postgres','--auth=scram-sha-256','--pwfile='+str(pw),'--encoding=UTF8'])
  with (base/'startup.log').open('w',encoding='utf-8') as startup:
-  start=subprocess.run([binary('pg_ctl'),'-D',str(base/'data'),'-l',str(base/'postgres.log'),'-o',f'-h 127.0.0.1 -p {port} -F','-w','-t','30','start'],stdout=startup,stderr=subprocess.STDOUT,env=env,timeout=45)
-  if start.returncode:raise RuntimeError('Isolated PostgreSQL start failed')
+  start=subprocess.run([binary('pg_ctl'),'-D',str(base/'data'),'-l',str(base/'postgres.log'),'-o',f'-h 127.0.0.1 -p {port} -F'+(' -k '+str(base) if os.name!='nt' else ''),'-w','-t','30','start'],stdout=startup,stderr=subprocess.STDOUT,env=env,timeout=45)
+  if start.returncode:
+   diagnostics=(base/'postgres.log').read_text(encoding='utf-8',errors='replace') if (base/'postgres.log').exists() else 'No database startup log'
+   raise RuntimeError('Isolated PostgreSQL start failed: '+diagnostics[-2000:])
  started=True
  psql('postgres','create role anon nologin;create role authenticated nologin;')
  for platform in ['ccx']:
