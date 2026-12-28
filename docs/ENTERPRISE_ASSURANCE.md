@@ -48,3 +48,6 @@ See `ops/RECOVERY_ARCHITECTURE.md` for source-only, synthetic-file and full-prod
 - https://www.atg.wa.gov/protecting-washingtonians-personal-health-data-and-privacy
 - https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business
 - https://supabase.com/docs/guides/platform/backups
+
+## Schema contract drift
+The backend source contract retains the original November 21 production snapshot unchanged. Reviewed November/December source additions are hash- and DDL-checked separately; the report explicitly sets production_schema_verified=false. The isolated migration replay executes the actual SQL independently. Neither source validation nor a replay of empty/synthetic data establishes that production has those migrations.

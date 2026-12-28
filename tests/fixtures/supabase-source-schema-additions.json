@@ -1,0 +1,89 @@
+{
+  "schema": "public",
+  "scope": "committed source additions; not evidence of deployment",
+  "production_verified": false,
+  "migrations": [
+    {
+      "path": "supabase/migrations/20261124024720_ccx_prepaid_membership_terms_all_roles.sql",
+      "sha256": "3d94c9a9e06cc85a7774d83d531e56fcc9644bfb2f2f6b8b143bd8d006230144",
+      "tables": {},
+      "columns": {
+        "ccx_integrations": [
+          "membership_prepaid_max_cents"
+        ],
+        "ccx_membership_contracts": [
+          "period_days"
+        ]
+      }
+    },
+    {
+      "path": "supabase/migrations/20261223100000_signup_birth_declaration.sql",
+      "sha256": "9379760054261547ec0d53204fe0d68836e168c7aaef729bceee6d864bee30a5",
+      "tables": {
+        "ccx_signup_birth_declarations": [
+          "user_id",
+          "date_of_birth",
+          "recorded_at"
+        ]
+      },
+      "columns": {}
+    },
+    {
+      "path": "supabase/migrations/20261223101000_checkout_acceptances.sql",
+      "sha256": "b2e82428148c7e383dd172944d0b7da399f3127d1306f31fc8099041568100e3",
+      "tables": {
+        "ccx_membership_checkout_acceptances": [
+          "checkout_nonce",
+          "user_id",
+          "plan_code",
+          "amount_cents",
+          "currency",
+          "period_days",
+          "billing_mode",
+          "terms_version",
+          "accepted_at"
+        ]
+      },
+      "columns": {}
+    },
+    {
+      "path": "supabase/migrations/20261223120500_copyright_case_enforcement.sql",
+      "sha256": "4d01caa924d3c4e30ec3b7192b2ed2d9d991df98ffe58bd72372e6df6f500240",
+      "tables": {
+        "ccx_copyright_media_holds": [
+          "media_id",
+          "case_id",
+          "owner_id",
+          "previous_status",
+          "state",
+          "removed_at",
+          "counter_received_at",
+          "claimant_notified_at",
+          "eligible_restore_at",
+          "court_action_at",
+          "restored_at",
+          "updated_at"
+        ]
+      },
+      "columns": {}
+    },
+    {
+      "path": "supabase/migrations/20261223124000_marketing_consent_and_suppression.sql",
+      "sha256": "89a551840f56f99d832577976343f6582fa5684aa3840c2944f340ecd8e7ba05",
+      "tables": {
+        "platform_marketing_contacts": [
+          "id",
+          "email",
+          "source",
+          "consent_version",
+          "adult_eligibility_confirmed",
+          "opted_in_at",
+          "unsubscribe_token",
+          "suppressed_at",
+          "created_at"
+        ]
+      },
+      "columns": {}
+    }
+  ]
+}
