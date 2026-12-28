@@ -1,5 +1,12 @@
 # Content Connect X / Host Connect — Developer ReadMe
 
+## December 28, 2026 — Enterprise assurance and mobile installation
+
+Admin audit readiness now has a private, MFA/session-gated evidence ledger with control owners, artifact digests, independent review and append-only application audit history. The migration is separate per platform and must be deployed before live ledger use. See [Enterprise assurance](docs/ENTERPRISE_ASSURANCE.md) and [Encrypted recovery](ops/RECOVERY_ARCHITECTURE.md). Production deployment/attestation is not inferred from source tests.
+
+Install controls, consistent PNG favicon/home-screen icons, centered mobile navigation and explicit opt-in administrator preview replace the previous default-on demo behavior. Private API responses are not cached by a new service worker.
+
+
 > **Compliance review (December 23, 2026):** [Age declaration, verified ID matching, subscription consent and remaining legal/privacy launch requirements](docs/LEGAL_PRIVACY_PRELAUNCH_2026-12-23.md). These controls require database migrations, integration testing and legal/operator review before deployment.
 
 **Canonical operational reference · updated November 21, 2026**  

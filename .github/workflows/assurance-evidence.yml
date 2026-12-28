@@ -1,0 +1,47 @@
+name: Assurance control and recovery evidence
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: assurance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  assurance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify and install pinned recovery test binary
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2 -o "$RUNNER_TEMP/restic.bz2"
+          echo '0ccd9fa7885074a24603b051e01bf9bd8b5e45d6a1791e9d9887e9e9372107f7  '"$RUNNER_TEMP/restic.bz2" | sha256sum --check --strict
+          bzip2 --decompress "$RUNNER_TEMP/restic.bz2"
+          chmod 700 "$RUNNER_TEMP/restic"
+          echo "CONNECTX_TEST_RESTIC_BINARY=$RUNNER_TEMP/restic" >> "$GITHUB_ENV"
+          echo "CONNECTX_TEST_PG_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
+      - name: Real encrypted-file restore and authorization fixtures
+        run: npm run test:assurance
+      - name: Responsive evidence workspace and install controls
+        run: npm run test:assurance:browser
+      - name: Source quality receipt
+        run: npm run evidence:release
+      - name: Archive synthetic and source-quality evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: assurance-evidence-${{ github.sha }}
+          path: artifacts/assurance/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,4 +1,4 @@
-/** Default-on administrator demo; disarming persists as a presentation preference
+/** Explicitly enabled administrator demo; disarming persists as a presentation preference
  * only. Each activation independently confirms real authorization.
  */
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
@@ -62,7 +62,7 @@ export function useAdminDemo(userId,allowed){
   if(!allowed||!userId||busy)return;
   if(enabled){
    const saved=writeDemoPreference(userId,false);stop();setSettledOwner(userId);
-   if(!saved)setError('Mock data is disarmed for this page, but browser storage is unavailable. The choice may not survive refresh.');
+   if(!saved)setError('Mock data is disarmed for this page, but browser storage is unavailable. This page will return to live records after refresh.');
    return;
   }
   writeDemoPreference(userId,true);await authorize(userId);

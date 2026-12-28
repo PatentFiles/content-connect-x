@@ -1,13 +1,17 @@
-/** Compare backend literal table/field names against approved Supabase
+/** Compare backend literals against a dated schema baseline plus checked-in additions.
+ * Source additions are NOT evidence of production deployment. Original Supabase
  * public-schema snapshot. No live access or credentials; the deployment
  * still requires a separate live-schema audit before production release.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import {applySourceAdditions} from './schema-source-additions.mjs';
 const snapshot=JSON.parse(fs.readFileSync('tests/fixtures/supabase-public-schema-columns.json','utf8'));
 if(snapshot.schema!=='public'||!snapshot.tables||typeof snapshot.tables!=='object')
  throw Error('Public schema fixture is missing or invalid');
 const available=new Map(Object.entries(snapshot.tables).map(([t,fields])=>[t,new Set(fields)]));
+const additions=JSON.parse(fs.readFileSync('tests/fixtures/supabase-source-schema-additions.json','utf8'));
+const sourceMigrations=applySourceAdditions(available,additions);
 const files=[];
 const extensions=new Set(['.ts','.js','.mjs']);
 function visit(dir){
@@ -31,7 +35,7 @@ for(const file of files){
   if(/(?:\.storage|\bstorage)\s*$/.test(prefix))continue;
   tableReferences++;literalTables.add(table);
   const schema=available.get(table);
-  if(!schema){problems.push({table,problem:'table absent from approved public snapshot'});continue;}
+  if(!schema){problems.push({table,problem:'table absent from baseline and validated source additions'});continue;}
   // Only straightforward literal select lists are statically checked;
   // nested relationships, aliases and dynamic queries need runtime tests.
   const tail=code.slice(match.index+match[0].length,match.index+match[0].length+500);
@@ -41,7 +45,7 @@ for(const file of files){
   for(const item of select[1].split(',').map(x=>x.trim())){
    if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(item)||item==='count')continue;
    selectedColumns++;
-   if(!schema.has(item))problems.push({table,column:item,problem:'column absent from approved public snapshot'});
+   if(!schema.has(item))problems.push({table,column:item,problem:'column absent from baseline and validated source additions'});
   }
  }
  dynamicReferences+=(code.match(/\.from\(\s*[a-zA-Z_$]/g)||[]).length;
@@ -53,10 +57,10 @@ for(const file of files){
 const summary={source_files:files.length,literal_table_references:tableReferences,
  distinct_public_tables:literalTables.size,direct_select_queries:selectQueries,
  simple_selected_columns:selectedColumns,dynamic_from_candidates:dynamicReferences,issues:missing.length,
- schema_snapshot_captured:snapshot.captured_utc};
+ schema_snapshot_captured:snapshot.captured_utc,production_schema_verified:false,validated_source_migrations:sourceMigrations};
 fs.mkdirSync('artifacts',{recursive:true});
 fs.writeFileSync('artifacts/backend-schema-contract.json',JSON.stringify({summary,missing,byFile},null,2));
-console.log('Backend-to-production-schema contract:',JSON.stringify(summary));
+console.log('Backend-to-source-schema contract (production not verified):',JSON.stringify(summary));
 if(files.length<90||tableReferences<200||selectQueries<300||selectedColumns<500)
  throw Error('Schema contract audit exercised fewer backend calls than expected');
 if(missing.length){

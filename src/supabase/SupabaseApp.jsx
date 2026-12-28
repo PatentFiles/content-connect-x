@@ -545,7 +545,7 @@ export default function SupabaseApp() {
     {tab==='portfolio'&&approved&&<MediaGallery userId={displayUser.id} paid={paid} admin={isAdmin}/>}
     {tab==='testing'&&approved&&<PassClearanceHub isAdmin={isAdmin}/>}
     {tab==='settings'&&<div className="space-y-5">
-        {demoAllowed&&<section className="ccx-surface space-y-3 p-5" aria-label="Mock data settings"><h2 className="text-lg font-semibold">Mock data</h2><p className="text-sm text-[var(--cc-text-secondary)]">Administrator-only recording and preview mode. Mock data is on by default. Disarm it to return to real records; this browser remembers your choice. No real members, bookings or payments are created.</p><AdminMockToggle enabled={demo.enabled} busy={demo.busy} onToggle={()=>void demo.toggle()}/>{demo.error&&<p role="alert">{demo.error}</p>}</section>}
+        {demoAllowed&&<section className="ccx-surface space-y-3 p-5" aria-label="Mock data settings"><h2 className="text-lg font-semibold">Mock data</h2><p className="text-sm text-[var(--cc-text-secondary)]">Administrator-only recording and preview mode. Live records are shown by default. Enable this preview explicitly for recording; this browser remembers your choice. No real members, bookings or payments are created.</p><AdminMockToggle enabled={demo.enabled} busy={demo.busy} onToggle={()=>void demo.toggle()}/>{demo.error&&<p role="alert">{demo.error}</p>}</section>}
         {isAdmin&&!rolePreview?<><FeedPreferencesSettings userId={displayUser.id}/>
         <AdminConsole key={tab} initialSection="features"
          onFeatureChange={()=>refreshFeatureFlags().catch(()=>setVisibleFeatures({}))}/>

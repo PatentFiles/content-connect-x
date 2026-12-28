@@ -1,8 +1,8 @@
 {
-  "name": "Content ConnectX — Creator & Production Network",
+  "name": "Content ConnectX \u00e2\u20ac\u201d Creator & Production Network",
   "short_name": "CCX",
   "description": "Verified creators, production studios and secure professional collaboration.",
-  "start_url": "/",
+  "start_url": "/?launch=app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",
@@ -10,10 +10,18 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/content_connect_logo.png",
-      "sizes": "any",
+      "src": "/icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/app-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "id": "/",
+  "prefer_related_applications": false
 }

@@ -94,12 +94,12 @@ test('CCX-only product photography and Tommy cover preserve the shared property 
 });
 
 import {demoPreferenceKey,readDemoPreference,writeDemoPreference} from '../src/demo/demoPreference.mjs';
-test('demo is on by default and disarm persists per administrator and per website',()=>{
+test('demo is off by default and explicit opt-in is isolated by administrator and website',()=>{
  const makeStorage=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};};
  const ccx=makeStorage(),host=makeStorage();
- assert.equal(readDemoPreference(null,ccx),false);assert.equal(readDemoPreference('admin-a',ccx),true);
- assert.equal(writeDemoPreference('admin-a',false,ccx),true);assert.equal(ccx.getItem(demoPreferenceKey('admin-a')),'true');
- assert.equal(readDemoPreference('admin-a',ccx),false);assert.equal(readDemoPreference('admin-b',ccx),true);assert.equal(readDemoPreference('admin-a',host),true);
+ assert.equal(readDemoPreference(null,ccx),false);assert.equal(readDemoPreference('admin-a',ccx),false);
+ assert.equal(writeDemoPreference('admin-a',false,ccx),true);assert.equal(ccx.getItem(demoPreferenceKey('admin-a')),null);
+ assert.equal(readDemoPreference('admin-a',ccx),false);assert.equal(readDemoPreference('admin-b',ccx),false);assert.equal(readDemoPreference('admin-a',host),false);
  assert.equal(writeDemoPreference('admin-a',true,ccx),true);assert.equal(readDemoPreference('admin-a',ccx),true);
  const blocked={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');},removeItem(){throw Error('blocked');}};
  assert.equal(writeDemoPreference('blocked-storage-admin',false,blocked),false);assert.equal(readDemoPreference('blocked-storage-admin',blocked),false);
