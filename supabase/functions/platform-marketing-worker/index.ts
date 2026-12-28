@@ -33,6 +33,9 @@ Deno.serve(async(req:Request)=>{
    if(!contact||contact.suppressed_at||contact.adult_eligibility_confirmed!==true){
     await finish('skipped');skipped++;continue;
    }
+   const [settings,campaign]=await Promise.all([db.from('platform_marketing_settings').select('enabled').eq('singleton',true).single(),db.from('platform_marketing_campaigns').select('status').eq('id',job.campaign_id).maybeSingle()]);
+   if(settings.error||campaign.error)throw Error('Campaign authorization unavailable');
+   if(settings.data?.enabled!==true||campaign.data?.status!=='approved'){await finish('skipped');skipped++;continue;}
    const endpoint=new URL(url);
    if(endpoint.protocol!=='https:'||!endpoint.hostname.endsWith('.supabase.co'))throw Error('Invalid service URL');
    const optout=new URL('/functions/v1/platform-marketing-optout',endpoint.origin);
@@ -42,7 +45,7 @@ Deno.serve(async(req:Request)=>{
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)||/[\r\n]/.test(job.subject)
       ||String(job.legal_entity).length<2||String(job.postal_address).length<8)
      throw Error('Unapproved sending configuration');
-   const body=String(job.body_text).trim()+
+   const body='Advertisement / promotional message\n\n'+String(job.body_text).trim()+
     '\n\n---\n'+String(job.legal_entity)+'\n'+String(job.postal_address)+
     '\nUnsubscribe from promotional email: '+link+
     '\nYou may opt out of promotional messages at any time.';
@@ -58,7 +61,8 @@ Deno.serve(async(req:Request)=>{
     await finish('failed');failed++;continue;
    }
    const value=await res.json().catch(()=>({}));
-   await finish('sent',typeof value.id==='string'?value.id:null);sent++;
+   if(typeof value.id!=='string'||!value.id)throw Error('Provider acceptance not confirmed');
+   await finish('sent',value.id);sent++;
   }catch{
    try{await finish('retry');retry++;}catch{failed++;}
   }

@@ -136,6 +136,10 @@ export function createHandler({admin,authenticate,assurance=async()=>null,fetchI
      supported_countries:cfg.supported_countries,email_confirmed:Boolean(user.email_confirmed_at),legal_name:account?.verified_name||account?.legal_name||profile?.real_name||'',admitted:Boolean(admitted),session});
    }
    if(!user.email_confirmed_at)return reply({error:'Confirm your email before uploading your ID.'},403);
+   if(['start','upload','submit','retake','confirm_name'].includes(body.action)){
+    const permission=await run(admin.rpc('connectx_has_consent',{p_user:user.id,p_purpose:'biometric',p_scope:'identity-verification'}));
+    if(permission!==true)return reply({error:'A current, separately signed biometric release is required. Review the specific notice before continuing.'},403);
+   }
    if(body.action==='start'){
     if(body.consent!==true)throw new RequestError('Review and accept the verification notice first.');
     // The legal identity provided at signup is the account-bound comparison.
@@ -209,6 +213,7 @@ export function createHandler({admin,authenticate,assurance=async()=>null,fetchI
     const result=await fetchImpl(`${origin}/process`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:id,token}),redirect:'error',signal:AbortSignal.timeout(110000)});
     if(!result.ok)throw new Error('WORKER_UNAVAILABLE');
     const reportBytes=await boundedBody(result.body,512*1024),report=JSON.parse(new TextDecoder().decode(reportBytes));
+    if(await run(admin.rpc('connectx_has_consent',{p_user:user.id,p_purpose:'biometric',p_scope:'identity-verification'}))!==true)throw Error('CONSENT_WITHDRAWN');
     let decision=decide(report,frozen,clock().toISOString().slice(0,10));
      // Compare the server-extracted ID DOB against the original, immutable
      // signup declaration. Mismatch is review_required, never automatic fraud.

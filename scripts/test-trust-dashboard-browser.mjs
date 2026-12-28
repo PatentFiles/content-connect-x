@@ -48,6 +48,7 @@ export const supabase={auth:{onAuthStateChange(cb){listeners.add(cb);queueMicrot
   return {data:{}};
  }}
 };
+export const liveSupabase=supabase;
 export const supabaseConfiguration={ready:true};
 `;
 const fixture=`

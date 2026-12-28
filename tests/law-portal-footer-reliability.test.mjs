@@ -10,7 +10,7 @@ test('every footer link resolves to a dedicated legal or support page with no mo
  const app=read('src/supabase/TrustSite.jsx');
  assert.ok(TRUST_LINKS.length>=10);
  for(const [slug] of TRUST_LINKS){
-  assert.ok(slug==='cookies'||Boolean(TRUST_PAGES[slug]),'missing trust page '+slug);
+  assert.ok(['cookies','privacy-requests','legal-center'].includes(slug)||Boolean(TRUST_PAGES[slug]),'missing trust page '+slug);
   assert.ok(!slug.includes('..'));
  }
  assert.match(app,/export function TrustFooter/);

@@ -24,6 +24,6 @@ test('consent remains opt-in and advertising is never activated by preferences',
 });
 test('legal notices and private reports require operator activation before public intake',()=>{
  const docs=read('src/supabase/TrustSite.jsx');
- assert.match(docs,/policies_approved/);
+ assert.match(read('src/supabase/LegalDocument.jsx'),/publication\?\.published&&publication\?\.effective/);assert.match(docs,/LegalDocument slug=\{slug\}/);
  assert.match(docs,/Request intake is not open yet/);
 });

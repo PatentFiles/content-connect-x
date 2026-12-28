@@ -81,6 +81,23 @@
           "unsubscribe_token",
           "suppressed_at",
           "created_at"
+        ],
+        "platform_marketing_settings": [
+          "singleton",
+          "enabled",
+          "legal_entity",
+          "postal_address",
+          "sender_email",
+          "updated_at"
+        ],
+        "platform_marketing_campaigns": [
+          "id",
+          "subject",
+          "body_text",
+          "status",
+          "reviewed_by",
+          "approved_at",
+          "created_at"
         ]
       },
       "columns": {}

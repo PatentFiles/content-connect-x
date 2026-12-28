@@ -1,3 +1,5 @@
+import {hasGlobalPrivacyControl} from './trackingPreferences.mjs';
+import {legalCall} from './legalApi';
 import React,{useEffect,useRef,useState} from 'react';
 import {supabase} from '@/api/supabaseClient';
 /** Clear in-memory private views when the account changes. Token refresh alone
@@ -10,6 +12,10 @@ export default function SessionPrivacyBoundary({children}){
   const {data}=supabase.auth.onAuthStateChange((event,session)=>{
    const next=session?.user?.id||null;
    if(event==='SIGNED_OUT'||lastAccount.current!==undefined&&lastAccount.current!==next)setEpoch(v=>v+1);
+   if(next&&hasGlobalPrivacyControl()){
+    // Leave the Auth callback before making an authenticated RPC; never block token refresh.
+    window.setTimeout(()=>{if(lastAccount.current===next)void legalCall('connectx_legal_member',{p_action:'gpc'}).catch(()=>{});},0);
+   }
    lastAccount.current=next;
   });
   return()=>data?.subscription?.unsubscribe();

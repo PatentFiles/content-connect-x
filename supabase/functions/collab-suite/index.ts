@@ -1,3 +1,4 @@
+import {verifiedAal2} from '../_shared/verifiedAdminAal.mjs';
 /** Collaboration tools and OpenAI agent gateway. Browser receives no secret keys. */
 import {createClient} from 'npm:@supabase/supabase-js@2.95.0';
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store'};
@@ -93,6 +94,7 @@ Deno.serve(async req=>{
   const creators=people.filter(p=>p.membership_role==='creator').map(p=>p.user_id);
   const results=[];
   for(const id of creators){
+   if(id!==uid){const permission=await db.rpc('connectx_has_consent',{p_user:id,p_purpose:'health_sharing',p_scope:cid});if(permission.error)throw permission.error;if(permission.data!==true){results.push({user_id:id,satisfied:false,privacy_unavailable:true});continue;}}
    const {data:credentials,error}=await db.from('ccx_testing_credentials').select('id,tested_at,expires_at,status').eq('user_id',id).eq('status','verified').gte('expires_at',now()).gte('tested_at',new Date(Date.now()-policy.tested_within_days*86400000).toISOString()).order('tested_at',{ascending:false}).limit(1);
    if(error)throw error;
    results.push({user_id:id,satisfied:Boolean(credentials?.length)});
@@ -199,14 +201,16 @@ Deno.serve(async req=>{
   if(error)throw error;return out({items:data||[]});
  }
  case 'testing_submit':{
+  const consent=await db.rpc('connectx_has_consent',{p_user:uid,p_purpose:'health_collection',p_scope:'testing-credential'});
+  if(consent.error||consent.data!==true)throw Error('Current separate health-data collection permission required');
   const tested=Date.parse(body.tested_at),expires=Date.parse(body.expires_at),path=txt(body.document_path,300);
   if(!Number.isFinite(tested)||!Number.isFinite(expires)||expires<=tested||tested>Date.now()+86400000||expires-tested>365*86400000)throw Error('Invalid testing dates');
-  if(!path.startsWith(uid+'/')||!/\.(pdf|png|jpg|jpeg|webp)$/i.test(path))throw Error('Upload the credential document to your private member storage first');
+  if(!path.startsWith(uid+'/testing/')||!/\.(pdf|png|jpg|jpeg|webp)$/i.test(path))throw Error('Upload the credential document to your private member storage first');
   const {data,error}=await db.from('ccx_testing_credentials').insert({user_id:uid,tested_at:new Date(tested).toISOString(),expires_at:new Date(expires).toISOString(),issuer:txt(body.issuer,120),document_path:path,status:'pending_review'}).select('id').single();
   if(error)throw error;return out({item:data},201);
  }
  case 'testing_admin_queue':{
-  needAdmin();
+  needAdmin();if(!verifiedAal2(req.headers.get('Authorization'),uid))throw Error('MFA required for clinical evidence review');
   const {data,error}=await db.from('ccx_testing_credentials').select('id,user_id,tested_at,expires_at,issuer,status,document_path,created_at').eq('status','pending_review').order('created_at',{ascending:true}).limit(100);
   if(error)throw error;return out({items:data||[]});
  }

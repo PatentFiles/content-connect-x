@@ -47,3 +47,7 @@ base44/.app.jsonc
 
 /assurance-audit-ci.html
 /assurance-audit-ci.jsx
+
+# Isolated legal browser fixtures
+/legal-audit-ci.html
+/legal-audit-ci.jsx

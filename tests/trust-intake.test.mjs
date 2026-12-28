@@ -19,8 +19,8 @@ test('privacy preferences are opt-in, versioned and fail closed',()=>{
 });
 test('every footer route is implemented or is the actual cookie preference screen',()=>{
  assert.equal(new Set(TRUST_LINKS.map(([slug])=>slug)).size,TRUST_LINKS.length);
- for(const [slug]of TRUST_LINKS)assert.ok(slug==='cookies'||TRUST_PAGES[slug]);
- assert.ok(TRUST_PAGES['law-enforcement'].sections.some(([,body])=>body.includes('no general real-time access')));
+ for(const [slug]of TRUST_LINKS)assert.ok(['cookies','privacy-requests','legal-center'].includes(slug)||TRUST_PAGES[slug]);
+ assert.ok(TRUST_PAGES['law-enforcement'].sections.some(([,body])=>body.includes('cannot browse unrelated members')));
 });
 test('only allowlisted text is retained and no reporter can grant themselves access',()=>{
  const result=validateTrustRequest({...fixture,role:'admin',approved:true,user_id:'target',photo:'data:image/jpeg;base64,not-accepted'});

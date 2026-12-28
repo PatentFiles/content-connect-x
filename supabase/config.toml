@@ -147,3 +147,7 @@ verify_jwt = false
 
 [functions.platform-marketing-worker]
 verify_jwt = false
+
+# Public privacy-rights intake: no account required; bounded input, HMAC rate hints and private capability checks.
+[functions.privacy-rights]
+verify_jwt = false

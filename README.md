@@ -1,3 +1,7 @@
+# December 28, 2026 — Legal documents and privacy controls
+
+Complete review documents and versioned publication/consent workflows are implemented. See [deployment, tests and remaining requirements](docs/LEGAL_PRIVACY_RELEASE_2026-12-28.md) and [attorney review packet](legal/ATTORNEY_REVIEW_PACKET.md). No publication or production approval is seeded.
+
 # Content Connect X / Host Connect — Developer ReadMe
 
 ## December 28, 2026 — Enterprise assurance and mobile installation
