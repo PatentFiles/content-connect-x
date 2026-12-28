@@ -1,0 +1,267 @@
+{
+  "version": "2026-12-28",
+  "mapping_basis": "2017 Trust Services Criteria with revised points of focus (2022); illustrative mappings require auditor scope review",
+  "controls": [
+    {
+      "id": "GOV-01",
+      "domain": "Governance",
+      "title": "Operating entity, system scope and policy approval",
+      "suggested_owner": "Executive owner",
+      "cadence_days": 365,
+      "criteria": [
+        "CC1",
+        "CC2"
+      ],
+      "evidence_required": "Approved legal-entity and service-scope record; named control owners; signed policy versions."
+    },
+    {
+      "id": "GOV-02",
+      "domain": "Governance",
+      "title": "Risk register and treatment decisions",
+      "suggested_owner": "Security owner",
+      "cadence_days": 90,
+      "criteria": [
+        "CC3",
+        "CC4"
+      ],
+      "evidence_required": "Dated risk assessment with likelihood, impact, mitigation, residual risk and accountable acceptance."
+    },
+    {
+      "id": "IAM-01",
+      "domain": "Access",
+      "title": "Privileged MFA and session revocation",
+      "suggested_owner": "Security owner",
+      "cadence_days": 90,
+      "criteria": [
+        "CC6"
+      ],
+      "evidence_required": "Independent administrator/member denial tests; AAL2 enforcement; revoked sessions and suspended staff rejected."
+    },
+    {
+      "id": "IAM-02",
+      "domain": "Access",
+      "title": "Least privilege and access recertification",
+      "suggested_owner": "Operations owner",
+      "cadence_days": 90,
+      "criteria": [
+        "CC6"
+      ],
+      "evidence_required": "Joiner/mover/leaver records; production and vendor-access inventory; independently reviewed access list."
+    },
+    {
+      "id": "DATA-01",
+      "domain": "Privacy",
+      "title": "Data inventory, purposes and cross-platform isolation",
+      "suggested_owner": "Privacy owner",
+      "cadence_days": 90,
+      "criteria": [
+        "CC2",
+        "C1",
+        "P3"
+      ],
+      "evidence_required": "Current data-flow inventory, sensitive-data classification, purpose and processor records for each platform."
+    },
+    {
+      "id": "DATA-02",
+      "domain": "Privacy",
+      "title": "Versioned notices and sensitive-data consent",
+      "suggested_owner": "Privacy owner",
+      "cadence_days": 90,
+      "criteria": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "evidence_required": "Exact notice versions and acceptance evidence; separate biometric notice/release; withdrawal path and non-coercive choices."
+    },
+    {
+      "id": "DATA-03",
+      "domain": "Privacy",
+      "title": "Retention, deletion and scoped legal holds",
+      "suggested_owner": "Privacy owner",
+      "cadence_days": 90,
+      "criteria": [
+        "C1",
+        "P4"
+      ],
+      "evidence_required": "Per-class retention approvals; successful deletion job evidence; legal-hold authorization/expiry; backup deletion-replay tests."
+    },
+    {
+      "id": "DATA-04",
+      "domain": "Privacy",
+      "title": "Consumer rights and privacy preference handling",
+      "suggested_owner": "Privacy owner",
+      "cadence_days": 90,
+      "criteria": [
+        "P5",
+        "P6",
+        "P8"
+      ],
+      "evidence_required": "Proportionate rights-request verification, response deadlines, appeals, opt-out/GPC behavior where applicable and outcome evidence."
+    },
+    {
+      "id": "APP-01",
+      "domain": "Engineering",
+      "title": "Reviewed changes and traceable production releases",
+      "suggested_owner": "Engineering owner",
+      "cadence_days": 30,
+      "criteria": [
+        "CC8"
+      ],
+      "evidence_required": "Reviewed PR, commit-bound test receipt, deployment revision, approval and rollback evidence."
+    },
+    {
+      "id": "APP-02",
+      "domain": "Engineering",
+      "title": "Dependency, secret and software-license controls",
+      "suggested_owner": "Engineering owner",
+      "cadence_days": 30,
+      "criteria": [
+        "CC7",
+        "CC8"
+      ],
+      "evidence_required": "Lockfile, component inventory/SBOM, scanner output, remediation and third-party license review."
+    },
+    {
+      "id": "APP-03",
+      "domain": "Engineering",
+      "title": "Authorization and private-storage boundaries",
+      "suggested_owner": "Security owner",
+      "cadence_days": 90,
+      "criteria": [
+        "CC6",
+        "CC7"
+      ],
+      "evidence_required": "Real-account cross-user/cross-brand denial tests, RLS/grants inventory and expiring private-object access tests."
+    },
+    {
+      "id": "OPS-01",
+      "domain": "Operations",
+      "title": "Monitoring, incident response and escalation",
+      "suggested_owner": "Operations owner",
+      "cadence_days": 90,
+      "criteria": [
+        "CC7"
+      ],
+      "evidence_required": "Alert delivery, named on-call coverage, incident exercise, breach assessment and retained incident timeline."
+    },
+    {
+      "id": "OPS-02",
+      "domain": "Operations",
+      "title": "Independent penetration testing and remediation",
+      "suggested_owner": "Security owner",
+      "cadence_days": 365,
+      "criteria": [
+        "CC4",
+        "CC7"
+      ],
+      "evidence_required": "Independent scope and report, tracked findings, retest and justified residual-risk acceptance."
+    },
+    {
+      "id": "REC-01",
+      "domain": "Recovery",
+      "title": "Encrypted backups and independently recoverable keys",
+      "suggested_owner": "Operations owner",
+      "cadence_days": 30,
+      "criteria": [
+        "A1",
+        "C1"
+      ],
+      "evidence_required": "Actual encrypted snapshot IDs, monitored completion, separate key escrow, restricted access and integrity results."
+    },
+    {
+      "id": "REC-02",
+      "domain": "Recovery",
+      "title": "Isolated database and private-object restoration",
+      "suggested_owner": "Operations owner",
+      "cadence_days": 90,
+      "criteria": [
+        "A1"
+      ],
+      "evidence_required": "Full restore evidence: database, object bytes, Auth, permissions, deletion replay, disabled external side effects, application checks and measured RPO/RTO."
+    },
+    {
+      "id": "VND-01",
+      "domain": "Governance",
+      "title": "Vendor due diligence and service agreements",
+      "suggested_owner": "Executive owner",
+      "cadence_days": 365,
+      "criteria": [
+        "CC9",
+        "P6"
+      ],
+      "evidence_required": "Vendor inventory, approved contracts/DPAs, security reports, subprocessor and payment-merchant approval records."
+    },
+    {
+      "id": "PAY-01",
+      "domain": "Commerce",
+      "title": "Payment and signature reconciliation",
+      "suggested_owner": "Finance operations owner",
+      "cadence_days": 90,
+      "criteria": [
+        "PI1",
+        "CC6"
+      ],
+      "evidence_required": "Provider-backed success/failure/replay/refund/cancellation tests; signed PDF/certificate integrity and ledger reconciliation."
+    },
+    {
+      "id": "SAFE-01",
+      "domain": "Safety",
+      "title": "Age, identity and impersonation controls",
+      "suggested_owner": "Safety owner",
+      "cadence_days": 90,
+      "criteria": [
+        "CC6",
+        "CC7"
+      ],
+      "evidence_required": "Underage, mismatch, spoof, duplicate, expired-ID and manual-review tests; privacy-preserving evidence handling."
+    },
+    {
+      "id": "SAFE-02",
+      "domain": "Safety",
+      "title": "Reports, takedowns, appeals and required escalation",
+      "suggested_owner": "Safety owner",
+      "cadence_days": 90,
+      "criteria": [
+        "CC7",
+        "P8"
+      ],
+      "evidence_required": "Staffed public reporting; actual enforcement and appeal tests; copyright/NCII deadlines; escalation and legally scoped preservation."
+    },
+    {
+      "id": "EMAIL-01",
+      "domain": "Commerce",
+      "title": "Promotional consent and unsubscribe suppression",
+      "suggested_owner": "Privacy owner",
+      "cadence_days": 90,
+      "criteria": [
+        "P2",
+        "P6"
+      ],
+      "evidence_required": "Approved sender identity/postal address; consent-source records; opt-out and suppression tests; transactional/promotional classification."
+    },
+    {
+      "id": "BCP-01",
+      "domain": "Operations",
+      "title": "Capacity, reliability and continuity exercises",
+      "suggested_owner": "Operations owner",
+      "cadence_days": 90,
+      "criteria": [
+        "A1"
+      ],
+      "evidence_required": "Approved availability objectives, bounded load/soak results, failure drills, capacity alerts and supplier dependency plan."
+    },
+    {
+      "id": "EXIT-01",
+      "domain": "Governance",
+      "title": "Acquisition diligence and intellectual-property chain",
+      "suggested_owner": "Executive owner",
+      "cadence_days": 365,
+      "criteria": [
+        "CC1",
+        "CC9"
+      ],
+      "evidence_required": "Entity/cap-table records, contributor IP assignments, material contracts, open-source licenses, incident history and controlled buyer data-room access."
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import InstallApp from './InstallApp';
 /** Member settings grouped by real working account services (not decorative toggles).
  * Supabase Auth manages passwords and TOTP; production-manager authorizes choices.
  */
@@ -24,6 +25,7 @@ export default function MemberSettings({user,onNavigate=tab=>{void tab;}}){
   {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
   {notice&&<p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
   <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+   <InstallApp/>
    <FeedPreferencesSettings userId={user?.id}/>
    <section className={panel+' space-y-4'}><div className="flex items-center gap-2"><UserRound size={20} className="text-[var(--cc-link)]"/><h2 className="font-semibold">Profile and discoverability</h2></div><p className="text-sm text-[var(--cc-text-secondary)]">Edit your display name, photo, city and voluntary professional preferences. Private legal identity evidence is never a public profile field.</p>{go('Edit my profile','profile')}{go('Discovery and visibility','directory')}</section>
    <section className={panel+' space-y-4'}><div className="flex items-center gap-2"><Bell size={20} className="text-[var(--cc-link)]"/><h2 className="font-semibold">Notifications</h2></div>{[['email_digest','Email summaries'],['booking_reminders','Booking reminders'],['message_alerts','Message alerts'],['transactional_email','Email individual private account notifications']].map(([key,label])=><label key={key} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-surface-subtle)] px-3 py-4 text-sm"><span>{label}</span><input type="checkbox" checked={prefs[key]===true} disabled={busy||loading} onChange={e=>setPrefs(prev=>({...prev,[key]:e.target.checked}))}/></label>)}<button type="button" className={primary} onClick={()=>void savePrefs()} disabled={loading||busy}><Save size={16}/>Save notification preferences</button></section>

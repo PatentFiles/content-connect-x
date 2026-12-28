@@ -36,3 +36,14 @@ base44/.app.jsonc
 # Temporary browser component audit (never a production entry point)
 /marketing-audit-ci.html
 /marketing-audit-ci.jsx
+
+# Generated engineering evidence and backup material
+/artifacts/
+/.recovery/
+*.restic
+*.age
+
+/supabase/.temp/
+
+/assurance-audit-ci.html
+/assurance-audit-ci.jsx

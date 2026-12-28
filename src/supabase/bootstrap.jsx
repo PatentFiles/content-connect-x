@@ -1,5 +1,6 @@
 /** Startup keeps public trust/support pages accessible without granting member access. */
 import React from 'react';
+import {initializeInstallPrompt} from './installAppPolicy.mjs';
 import {createRoot} from 'react-dom/client';
 import {supabase,supabaseConfiguration} from '../api/supabaseClient';
 import SupabaseApp from './SupabaseApp';
@@ -19,6 +20,7 @@ import './workspace-visual-system.css';
 // Content Connect X palette is deliberately last; Host Connect is a separate site.
 import './workspace-public-palette.css';
 import './interaction-polish.css';
+import './enterprise-layout.css';
 import {applyAuthAppearance} from './authAppearance';
 import {initializeOptionalIntegrations} from './integrations';
 import {initializeFormKeyboardHints} from './formKeyboard.mjs';
@@ -31,6 +33,7 @@ class StartupErrorBoundary extends React.Component{
   return <main className="min-h-screen bg-[var(--cc-surface-subtle)] px-5 py-24 text-[var(--cc-text-primary)]"><section role="alert" className="mx-auto max-w-lg rounded-xl border border-rose-300 bg-[var(--cc-surface)] p-7"><h1 className="text-xl font-semibold">The preview could not finish loading</h1><p className="mt-3 text-sm text-[var(--cc-text-secondary)]">A frontend module failed while starting. Refresh once, and check the first error in Bolt's browser console if it continues. The Supabase project was not changed.</p><button className="mt-5 rounded-lg ccx-solid-action px-4 py-2 text-sm font-semibold text-[var(--cc-text-primary)]" onClick={()=>window.location.reload()}>Reload website</button></section></main>;
  }
 }
+initializeInstallPrompt();
 applyAuthAppearance(false);
 void initializeOptionalIntegrations().catch(()=>console.warn('Optional frontend integration unavailable'));
 const mount=document.getElementById('root');if(!mount)throw new Error('Content Connect X root element is missing');

@@ -1,0 +1,20 @@
+/* Shared shell alignment. Avoid global text-align on tables, forms or policy bodies. */
+.ccx-public-auth-links .ccx-public-nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.75rem; margin-inline:auto; }
+[data-member-settings] > header,
+[data-host-admin-console] > header,
+[data-assurance-center] > header { text-align:center; }
+[data-host-admin-console] > [role="tablist"],
+[data-assurance-center] .assurance-actions { justify-content:center; }
+[data-assurance-center] .assurance-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:1rem; }
+[data-assurance-center] article { min-width:0; overflow-wrap:anywhere; }
+@media(max-width:767px){
+ .oh-header-inner { flex-wrap:wrap; justify-content:center!important; text-align:center; }
+ .oh-header-actions { flex:1 0 100%; margin-inline:auto!important; flex-wrap:wrap; justify-content:center!important; }
+ .ccx-public-auth-links { text-align:center; }
+ .ccx-public-nav-button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; }
+ [data-member-settings] > header h1,[data-host-admin-console] > header h1 { margin-inline:auto; }
+}
+
+/* Center page titles without disrupting readable form fields or tabular data. */
+#main-content h1 { text-align:center; }
+[data-assurance-center] [aria-label="Control evidence editor"] { scroll-margin-top:100px; }

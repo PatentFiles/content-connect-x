@@ -1,3 +1,4 @@
+import AssuranceCenter from './AssuranceCenter';
 /** Consolidated admin hub. Each domain remains an isolated, reusable component. */
 import React,{useState} from 'react';
 import AdminProductControls from './AdminProductControls';
@@ -15,6 +16,7 @@ import EnterpriseDiagnostics from './EnterpriseDiagnostics';
 import AdminSafetyOperations from './AdminSafetyOperations';
 import LawEnforcementAdmin from './LawEnforcementAdmin';
 const sections=[
+ {key:'assurance',title:'Audit readiness & evidence'},
  {key:'operations',title:'Operational readiness'},
  {key:'diagnostics',title:'Diagnostics & test reports'},
  {key:'features',title:'Modules & rollouts'},
@@ -43,6 +45,7 @@ export default function AdminConsole({initialSection='features',onFeatureChange}
     onClick={()=>setSection(item.key)} className={(section===item.key?'ccx-primary':'ccx-secondary')+' rounded-xl px-3 py-2.5 text-sm'}>{item.title}</button>)}
   </div>
   <div role="tabpanel">
+   {section==='assurance'&&<AssuranceCenter platform="ccx"/>}
    {section==='operations'&&<AdminOperations onSelect={setSection}/>}
    {section==='diagnostics'&&<EnterpriseDiagnostics/>}
    {section==='features'&&<AdminProductControls onFeatureChange={onFeatureChange}/>}
